@@ -462,6 +462,16 @@ html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
 .motiv{margin:14px 0 22px;scroll-margin-top:64px}
 .mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
 html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+/* university news */
+.uni{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:18px 0}
+.unilinks{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
+.unilink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;min-height:48px}
+.unilink .ext{color:var(--accent);font-weight:800}
+.uninews-h{font-weight:800;font-size:13px;color:var(--accent);letter-spacing:.3px;margin:4px 0 6px}
+.uninews{display:flex;flex-direction:column;gap:6px}
+.newsrow{font-size:13.5px;line-height:1.8;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.newsrow b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+html[data-theme="dark"] .uni,html[data-theme="dark"] .unilink,html[data-theme="dark"] .newsrow{background:var(--card);border-color:var(--line)}
 /* exam camp */
 .camp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
 .camplbl{font-weight:800;font-size:15px;margin:2px 0 8px}
@@ -1368,6 +1378,35 @@ function renderPlan(cid) {
 }
 
 
+/* ============ university news ============ */
+/* ضيف خبر جديد هنا: {t:'العنوان', d:'التفاصيل', at:'YYYY-MM-DD'} — سيبها فاضية لو مفيش خبر متأكد */
+const UNI_LINKS = [
+  { t: 'جامعة المنصورة — الموقع الرسمي', u: 'https://www.mans.edu.eg/' },
+  { t: 'كلية العلوم — جامعة المنصورة', u: 'https://www.mans.edu.eg/faculty-of-science?view=category&id=234' }
+];
+const UNI_NEWS = [];
+function newsBlock() {
+  const box = el('div', 'uni');
+  box.appendChild(el('div', 'kicker', 'أخبار الجامعة'));
+  const lk = el('div', 'unilinks');
+  UNI_LINKS.forEach(x => {
+    const a = el('a', 'unilink');
+    a.href = x.u; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = `<span>${x.t}</span><span class="ext">↗</span>`;
+    lk.appendChild(a);
+  });
+  box.appendChild(lk);
+  box.appendChild(el('div', 'uninews-h', 'أخبار مهمة'));
+  const nb = el('div', 'uninews');
+  if (UNI_NEWS.length) {
+    UNI_NEWS.forEach(n => nb.appendChild(el('div', 'newsrow', `<b>${n.t}</b><span>${n.d}</span>`)));
+  } else {
+    nb.appendChild(el('div', 'newsrow', 'مفيش خبر متأكد دلوقتي. أي حاجة رسمية عن الجدول أو الامتحانات بتتعلن على موقع الكلية الأول، ولو في خبر جديد هيتحط هنا.'));
+  }
+  box.appendChild(nb);
+  return box;
+}
+
 /* ============ exam camp ============ */
 function examDate(cid) { const m = LS.get('exams', {}); return m[cid] || ''; }
 function setExamDate(cid, v) { const m = LS.get('exams', {}); if (v) m[cid] = v; else delete m[cid]; LS.set('exams', m); }
@@ -1488,6 +1527,7 @@ function renderGuide() {
   app.appendChild(ol);
   app.appendChild(el('div', 'note', '<b>الملف شغال من غير نت.</b> اعمليله Add to Home Screen أو bookmark، وافتحيه من متصفح الموبايل.'));
   app.appendChild(el('div', 'note warn', '<b>قاعدة مهمة:</b> كل الكلام هنا من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم نفسها. مفيش حاجة من برّه المحاضرات، فلو حصل خلاف بين الكلام ده والملزمة، الملزمة هي الأصل.'));
+  app.appendChild(newsBlock());
   app.appendChild(el('div', 'note', '<b>تصميم التطبيق:</b> هاجر صالح — الفكرة والتصميم وترتيب المحتوى.'));
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
   if (/to=motiv/.test(location.hash)) setTimeout(() => { const m = document.getElementById('motiv'); if (m) m.scrollIntoView({ block: 'start' }); }, 120);
