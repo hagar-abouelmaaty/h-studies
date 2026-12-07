@@ -1080,8 +1080,8 @@ function route0() {
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
-  if (p[0] === 'dict') return renderDict();
-  if (p[0] === 'mistakes') return renderMistakes();
+  if (p[0] === 'dict') return renderDict(p[1], p[2]);
+  if (p[0] === 'mistakes') return renderMistakes(p[1], p[2]);
   if (p[0] === 'c' && p[1]) {
     const cid = p[1], k = p[2] || '';
     if (/^l\d+$/.test(k)) return renderLecture(cid, k);
@@ -1154,20 +1154,6 @@ function renderHome() {
     const hero = el('a', 'plan-hero'); hero.href = '#/plan';
   hero.innerHTML = `<span class="ph-ic">${ICONS.plan}</span><span class="ph-t">${T('خطة المراجعة')}</span><span class="ph-ar">‹</span>`;
   app.appendChild(hero);
-  app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
-  const tools = el('div', 'grid');
-  [['#/c/mol/exam', 'exam', 'وضع الامتحان'],
-   ['#/c/mol/mid', 'mid', 'بنك الميدتيرم'],
-   ['#/c/mol/cards', 'cards', 'كروت المصطلحات'],
-   ['#/mistakes', 'exam', 'أخطائي'],
-   ['#/dict', 'cards', 'القاموس'],
-   ['#/c/mol/top', 'top', 'أهم ١٠ نقط']].forEach(([h, i, t]) => {
-    const a = el('a', 'course-card'); a.href = h;
-    a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
-      <div style="flex:1"><div class="t">${T(t)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
-    tools.appendChild(a);
-  });
-  app.appendChild(tools);
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
   tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(TM => {
     const label = Y.n ? (LANG === 'en' ? `${P.en || P.ar} level ${arN(Y.n)} Semester ${arN(TM.n)}` : `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(TM.n)}`) : (LANG === 'en' ? (P.en || P.ar) : P.ar);
@@ -1433,8 +1419,15 @@ function renderLecture(cid, lid) {
   const arr = c.lectures, i = arr.indexOf(L);
   setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
+  const LAYOUT = el('div', 'cwrap');
+  const LNAV = el('nav', 'sidetabs');
   const A = el('div', 'cmain');
-  app.appendChild(A);
+  LAYOUT.appendChild(LNAV); LAYOUT.appendChild(A); app.appendChild(LAYOUT);
+  LNAV_ITEMS.forEach(([id, label]) => {
+    const b = el('button', 'stab', label);
+    b.onclick = () => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    LNAV.appendChild(b);
+  });
   A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
   A.appendChild(audioBlock(cid + '-' + L.id));
@@ -1981,11 +1974,11 @@ function dictTerms() {
   return out;
 }
 let DICT_C = null;
-function renderDict() {
+function renderDict(fc, fl) {
   setTop(T('القاموس'), '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('h1', '', T('القاموس')));
-  const cur = course(DICT_C) || DB.courses[0];
+  const cur = course(fc) || course(DICT_C) || DB.courses[0];
   DICT_C = cur.id;
   const bar = el('div', 'dictchips');
   DB.courses.forEach(c => {
@@ -1995,7 +1988,7 @@ function renderDict() {
   });
   app.appendChild(bar);
   const all = [];
-  (cur.lectures || []).forEach(L => (L.keywords || []).forEach(k => all.push({ en: k.en, ar: k.ar, n: L.n })));
+  (cur.lectures || []).filter(L => !fl || L.id === fl).forEach(L => (L.keywords || []).forEach(k => all.push({ en: k.en, ar: k.ar, n: L.n })));
   const inp = document.createElement('input');
   inp.className = 'sinput'; inp.placeholder = T('اكتبي كلمة…'); inp.style.margin = '10px 0'; inp.dir = 'auto';
   app.appendChild(inp);
@@ -2014,10 +2007,12 @@ function renderDict() {
 
 /* ============ mistakes ============ */
 let REV = null;
-function renderMistakes() {
+function renderMistakes(fc, fl) {
   setTop('أخطائي', '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
-  const m = wrongAll(), keys = Object.keys(m);
+  const m = wrongAll();
+  let keys = Object.keys(m);
+  if (fc) { const LL = fl ? lec(fc, fl) : null; keys = keys.filter(k => m[k].cid === fc && (!LL || m[k].lec === LL.n)); }
   app.appendChild(el('h1', '', 'أخطائي'));
   app.appendChild(el('div', 'muted small', `${cntQ(keys.length)}${LANG === 'en' ? '' : ' مسجّل'}`));
   if (!keys.length) { app.appendChild(el('div', 'empty', T('لسه مفيش أخطاء مسجّلة.'))); return; }
