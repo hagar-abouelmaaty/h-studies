@@ -1,27 +1,43 @@
-const CACHE = 'hagar-v6';
-const ASSETS = ['./', './index.html', './app.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'hagar-v7';
+const SHELL = ['./', './index.html', './app.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const MEDIA = ["./img/bio-s1-1.png", "./img/bio-s1-2.png", "./img/bio-s2-1.png", "./img/bio-s2-2.png", "./img/bio-s2-3.png", "./img/bio-s2-4.png", "./img/bio-s3-1.png", "./img/bio-s3-2.png", "./img/bio-s3-3.png", "./img/bio-s3-4.png", "./img/bio-s4-1.png", "./img/bio-s4-2.png", "./img/bio-s4-3.png", "./img/bio-s4-4.png", "./img/bio-s5-1.png", "./img/bio-s5-2.png", "./img/bio-s6-1.png", "./img/bio-s6-2.png", "./img/bio-s6-3.png", "./img/bio-s6-4.png", "./img/bio_l1_p12_dbtypes.png", "./img/bio_l1_p3_overview.png", "./img/bio_l1_p6_importance.png", "./img/bio_l2_p20_ncbi.png", "./img/bio_l2_p7_ncbi2.png", "./img/bio_l3_p12_alphafold.png", "./img/bio_l3_p2_genomicdb.png", "./img/bio_l4_p10_literature.png", "./img/bio_l4_p9_specialized.png", "./img/bio_l5_p3_pairwise.png", "./img/bio_l5_p6_local.png", "./img/bio_l6_p3_msafunc.png", "./img/bio_l6_p5_msa.png", "./img/bio_l7_p10_validation.png", "./img/bio_l7_p6_structure.png", "./img/bio_l8_p2_functional.png", "./img/bio_l8_p6_microarray.png", "./img/clean-emb-s1-1.png", "./img/clean-emb-s2-1.png", "./img/clean-emb-s2-2.png", "./img/clean-emb-s2-3.png", "./img/clean-emb-s2-4.png", "./img/clean-emb-s3-1.png", "./img/clean-emb-s3-2.png", "./img/clean-emb-s3-3.png", "./img/clean-emb-s3-4.png", "./img/clean-emb-s4-1.png", "./img/clean-emb-s4-2.png", "./img/clean-emb-s4-3.png", "./img/clean-emb-s5-1.png", "./img/clean-emb-s5-2.png", "./img/clean-emb-s6-2.png", "./img/clean-emb-s6-3.png", "./img/clean-emb-s6-4.png", "./img/clean-emb-s7-1.png", "./img/clean-emb-s7-2.png", "./img/clean-emb-s7-3.png", "./img/clean-emb-s7-4.png", "./img/clean-emb-s8-1.png", "./img/clean-emb-s8-2.png", "./img/clean-emb-s8-3.png", "./img/emb-s1-1.png", "./img/emb-s1-2.png", "./img/emb-s1-3.png", "./img/emb-s1-4.png", "./img/emb-s2-1.png", "./img/emb-s2-2.png", "./img/emb-s2-3.png", "./img/emb-s2-4.png", "./img/emb-s3-1.png", "./img/emb-s3-2.png", "./img/emb-s3-3.png", "./img/emb-s3-4.png", "./img/emb-s4-1.png", "./img/emb-s4-2.png", "./img/emb-s4-3.png", "./img/emb-s5-1.png", "./img/emb-s5-2.png", "./img/emb-s6-1.png", "./img/emb-s6-2.png", "./img/emb-s6-3.png", "./img/emb-s6-4.png", "./img/emb-s7-1.png", "./img/emb-s7-2.png", "./img/emb-s7-3.png", "./img/emb-s7-4.png", "./img/emb-s8-1.png", "./img/emb-s8-2.png", "./img/emb-s8-3.png", "./img/emb_l1_p11_fertilization.png", "./img/emb_l1_p11_sperm.png", "./img/emb_l1_p6_hormones.png", "./img/emb_l2_p19_axis.png", "./img/emb_l2_p6_spermatogenesis.png", "./img/emb_l2_p6_testis.png", "./img/emb_l3_p10_follicles.png", "./img/emb_l3_p11_table.png", "./img/emb_l3_p3_organs.png", "./img/emb_l4_p6_cycle.png", "./img/emb_l4_p6_hormones.png", "./img/emb_l4_p7_stages.png", "./img/emb_l5_p14_implantation.png", "./img/emb_l5_p8_overview.png", "./img/emb_l6_p1_anatomy.png", "./img/emb_l6_p24_uterus.png", "./img/food-s1-1.png", "./img/food-s1-2.png", "./img/food-s2-1.png", "./img/food-s3-1.png", "./img/food-s4-1.png", "./img/food-s5-1.png", "./img/food-s6-1.png", "./img/food-s6-2.png", "./img/food-s7-1.png", "./img/food-s8-1.png", "./img/food-s9-1.png", "./img/food_ext_cabbage.png", "./img/food_ext_vinegar.png", "./img/food_l1_p10_columns.png", "./img/food_l1_p16_circle.png", "./img/food_l2_p11_micrographs.png", "./img/food_l2_p18_acidophilus.png", "./img/food_l4_p5_scoby.png", "./img/food_l4_p6_microbes.png", "./img/food_l5_p3_sources.png", "./img/food_l5_p8_flow.png", "./img/food_l6_p20_medium.png", "./img/food_l6_p2_products.png", "./img/mic-s1-1.png", "./img/mic-s2-1.png", "./img/mic-s3-1.png", "./img/mic-s4-1.png", "./img/mic-s5-1.png", "./img/mic-s6-1.png", "./img/mic-s7-1.png", "./img/mic_l1_p10_genestruct.png", "./img/mic_l1_p7_insulin.png", "./img/mic_l2_p21_aagroups.png", "./img/mic_l2_p30_tertiary.png", "./img/mic_l2_p30_tertiary_v2.png", "./img/mic_l3_p38_energy.png", "./img/mic_l3_p41_lockkey.png", "./img/mic_l4_p8_flow.png", "./img/mic_l5_p6_modelorg.png", "./img/mic_l6_p16_dkg.png", "./img/mic_l7_p4_pcrsub.png", "./img/mic_l7_p4_pcrsub_v2.png", "./img/mic_l7_p6_pcrdel.png", "./img/mol-s1-2.png", "./img/mol-s1-3.png", "./img/mol-s1-4.png", "./img/mol-s2-1.png", "./img/mol-s2-2.png", "./img/mol-s3-1.png", "./img/mol-s3-2.png", "./img/mol-s3-3.png", "./img/mol-s3-4.png", "./img/mol-s4-1.png", "./img/mol-s4-2.png", "./img/mol-s4-3.png", "./img/mol-s5-1.png", "./img/mol-s5-2.png", "./img/mol-s6-1.png", "./img/mol-s6-2.png", "./img/mol-s6-3.png", "./img/mol-s6-4.png", "./img/mol-s7-1.png", "./img/mol-s7-2.png", "./img/mol-s7-3.png", "./img/mol-s7-4.png", "./img/mol-s8-1.png", "./img/mol-s8-2.png", "./img/mol-s8-3.png", "./img/mol-s8-4.png", "./img/mol_l10_p16_trna.png", "./img/mol_l10_p9_splicing.png", "./img/mol_l1_p10_helix.png", "./img/mol_l1_p10_nucleotides.png", "./img/mol_l1_p11_basepairs.png", "./img/mol_l1_p11_basepairs_v2.png", "./img/mol_l2_p16_nucleosome.png", "./img/mol_l2_p18_telomere.png", "./img/mol_l2_p19_levels.png", "./img/mol_l2_p19_levels_v2.png", "./img/mol_l2_p7_chromosomes.png", "./img/mol_l3_p13_fork.png", "./img/mol_l3_p22_fork2.png", "./img/mol_l3_p4_overview.png", "./img/mol_l3_p8_models.png", "./img/mol_l4_p12_theta.png", "./img/mol_l4_p3_cell.png", "./img/mol_l4_p9_holoenzyme.png", "./img/mol_l4_p9_meselson.png", "./img/mol_l5_p10_table.png", "./img/mol_l5_p3_cell.png", "./img/mol_l5_p6_rnap.png", "./img/mol_l5_p7_strands.png", "./img/mol_l6_p7_tatabox.png", "./img/mol_l6_p8_initiation.png", "./img/mol_l6_p8_steps.png", "./img/mol_l6_p9_complex.png", "./img/mol_l7_p19_strands.png", "./img/mol_l7_p22_regulators.png", "./img/mol_l7_p28_termination.png", "./img/mol_l7_p6_rnap2.png", "./img/mol_l8_p1_lac_on.png", "./img/mol_l8_p22_trp.png", "./img/mol_l8_p22_trp_v2.png", "./img/mol_l8_p2_lac_off.png", "./img/mol_l8_p6_lac.png", "./img/mol_l9_p13_hormone.png", "./img/mol_l9_p8_tfiid.png", "./audio/sec/bio-s1.mp3", "./audio/sec/bio-s2.mp3", "./audio/sec/bio-s3.mp3", "./audio/sec/bio-s4.mp3", "./audio/sec/bio-s5.mp3", "./audio/sec/bio-s6.mp3", "./audio/sec/emb-s1.mp3", "./audio/sec/emb-s2.mp3", "./audio/sec/emb-s3.mp3", "./audio/sec/emb-s4.mp3", "./audio/sec/emb-s5.mp3", "./audio/sec/emb-s6.mp3", "./audio/sec/emb-s7.mp3", "./audio/sec/emb-s8.mp3", "./audio/sec/food-s1.mp3", "./audio/sec/food-s2.mp3", "./audio/sec/food-s3.mp3", "./audio/sec/food-s4.mp3", "./audio/sec/food-s5.mp3", "./audio/sec/food-s6.mp3", "./audio/sec/food-s7.mp3", "./audio/sec/food-s8.mp3", "./audio/sec/food-s9.mp3", "./audio/sec/mic-s1.mp3", "./audio/sec/mic-s2.mp3", "./audio/sec/mic-s3.mp3", "./audio/sec/mic-s4.mp3", "./audio/sec/mic-s5.mp3", "./audio/sec/mic-s6.mp3", "./audio/sec/mic-s7.mp3", "./audio/sec/mic-s8.mp3", "./audio/sec/mic-s9.mp3", "./audio/sec/mol-s1.mp3", "./audio/sec/mol-s2.mp3", "./audio/sec/mol-s3.mp3", "./audio/sec/mol-s4.mp3", "./audio/sec/mol-s5.mp3", "./audio/sec/mol-s6.mp3", "./audio/sec/mol-s7.mp3", "./audio/sec/mol-s8.mp3", "./audio/lec/bio-l1.mp3", "./audio/lec/bio-l2.mp3", "./audio/lec/bio-l3.mp3", "./audio/lec/bio-l4.mp3", "./audio/lec/bio-l5.mp3", "./audio/lec/bio-l6.mp3", "./audio/lec/bio-l7.mp3", "./audio/lec/bio-l8.mp3", "./audio/lec/emb-l1.mp3", "./audio/lec/emb-l2.mp3", "./audio/lec/emb-l3.mp3", "./audio/lec/emb-l4.mp3", "./audio/lec/emb-l5.mp3", "./audio/lec/emb-l6.mp3", "./audio/lec/food-l1.mp3", "./audio/lec/food-l2.mp3", "./audio/lec/food-l3.mp3", "./audio/lec/food-l4.mp3", "./audio/lec/food-l5.mp3", "./audio/lec/food-l6.mp3", "./audio/lec/food-l7.mp3", "./audio/lec/mic-l1.mp3", "./audio/lec/mic-l2.mp3", "./audio/lec/mic-l3.mp3", "./audio/lec/mic-l4.mp3", "./audio/lec/mic-l5.mp3", "./audio/lec/mic-l6.mp3", "./audio/lec/mic-l7.mp3", "./audio/lec/mol-l1.mp3", "./audio/lec/mol-l10.mp3", "./audio/lec/mol-l2.mp3", "./audio/lec/mol-l3.mp3", "./audio/lec/mol-l4.mp3", "./audio/lec/mol-l5.mp3", "./audio/lec/mol-l6.mp3", "./audio/lec/mol-l7.mp3", "./audio/lec/mol-l8.mp3", "./audio/lec/mol-l9.mp3"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => warm()));
 });
+function warm() {
+  // pull every image and audio file into the cache in the background, 4 at a time
+  return caches.open(CACHE).then(async c => {
+    let i = 0;
+    const worker = async () => {
+      while (i < MEDIA.length) {
+        const u = MEDIA[i++];
+        try { if (!(await c.match(u))) await c.add(u); } catch (err) { }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  }).catch(() => { });
+}
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const nav = e.request.mode === 'navigate';
-  if (nav) {
-    e.respondWith(fetch(e.request, {cache: 'no-store'}).then(res => {
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then(res => {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+      caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => { });
       return res;
     }).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
     const copy = res.clone();
-    caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+    caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => { });
     return res;
   })));
 });
