@@ -605,6 +605,8 @@ window.AUDIO["mol-l9"]="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2Z
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const ORD = { 1: 'الأولى', 2: 'الثانية', 3: 'الثالثة', 4: 'الرابعة', 5: 'الخامسة', 6: 'السادسة', 7: 'السابعة', 8: 'الثامنة', 9: 'التاسعة', 10: 'العاشرة', 11: 'الحادية عشرة', 12: 'الثانية عشرة' };
+const arOrd = n => ORD[n] || ('رقم ' + arN(n));
 const arN = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const LS = { get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch (e) { } } };
 let done = LS.get('done', {});
@@ -680,14 +682,14 @@ function resumeInfo() {
   const p = String(r.h).replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] !== 'c' || !p[1]) return null;
   const c = course(p[1]); if (!c || !c.ready) return null;
-  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: 'محاضرة ' + arN(L.n), title: (L.en || L.title), c: c.ar }; }
-  if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: 'سكشن ' + arN(S.n), title: S.title, c: c.ar }; }
+  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: 'المحاضرة ' + arOrd(L.n), c: c.name || c.ar }; }
+  if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: 'السكشن ' + arOrd(S.n), c: c.name || c.ar }; }
   return null;
 }
 function resumeCard() {
   const r = resumeInfo(); if (!r) return null;
   const a = el('a', 'resume'); a.href = r.h;
-  a.innerHTML = `<div style="min-width:0"><div class="rt">كمّلي من حيث وقفتي</div><div class="rs">${r.c} · ${r.n}: ${r.title}</div></div><span class="go">فتح</span>`;
+  a.innerHTML = `<div style="min-width:0;text-align:right"><div class="rt">كمّلي من حيث وقفتي</div><div class="rs" style="direction:ltr;text-align:right">${r.c}</div><div class="rs">${r.n}</div></div><span class="go">فتح</span>`;
   a.onclick = (e) => { e.preventDefault(); const y = r.y; location.hash = r.h; setTimeout(() => window.scrollTo(0, y), 160); };
   return a;
 }
