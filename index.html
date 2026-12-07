@@ -789,7 +789,7 @@ const EN = {
  'الفكرة في سطر: ':'In one line: ','الخلاصة سؤال وجواب':'Summary — questions and answers',
  'ملف المحاضرة (PDF)':'Lecture file (PDF)','بيفتح في درايف':'Opens in Drive','فيديوهات تشرح المحاضرة':'Videos explaining the lecture',
  'المصطلحات':'Terms','غطي الإنجليزي وأنا أسأل نفسي':'Hide the English','اكشفي الإنجليزي':'Show the English',
- 'نقط الامتحان سؤال وجواب':'Exam points — questions and answers','سبب ونتيجة — ليه بيحصل كده':'Cause and effect — why it happens','كروت المحاضرة':'Lecture cards','امتحان المحاضرة':'Lecture exam','ليه؟':'Why?','يعني إيه؟':'What it means',
+ 'نقط الامتحان سؤال وجواب':'Exam points — questions and answers','سبب ونتيجة — ليه بيحصل كده':'Cause and effect — why it happens','كروت المحاضرة':'Lecture cards','امتحان المحاضرة':'Lecture exam',
  'المقارنات':'Comparisons','أخطاء شائعة':'Common mistakes','الأسئلة':'Questions','أسئلة محلولة':'Solved questions',
  'أ) اختيار من متعدد':'A) Multiple choice','ب) صح أو غلط':'B) True or false','ج) أكمل':'C) Fill in',
  'صح':'True','غلط':'False','المقالي — إجابات نموذجية قصيرة':'Essays — short model answers',
@@ -1425,31 +1425,23 @@ function lecFigures(A, L) {
   });
 }
 /* ============ lecture ============ */
+const LNAV_ITEMS = [['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-qa', 'الأسئلة'], ['s-top', 'أهم ١٠'], ['s-cards', 'كروت'], ['s-exam', 'امتحان']];
+function navLabel(id) { for (let i = 0; i < LNAV_ITEMS.length; i++) if (LNAV_ITEMS[i][0] === id) return LNAV_ITEMS[i][1]; return ''; }
 function renderLecture(cid, lid) {
   const c = course(cid), L = lec(cid, lid);
   if (!L) { location.hash = `#/c/${cid}`; return; }
   const arr = c.lectures, i = arr.indexOf(L);
   setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  const LAYOUT = el('div', 'cwrap');
-  const LNAV = el('nav', 'sidetabs');
-  const LMAIN = el('div', 'cmain');
-  LAYOUT.appendChild(LNAV); LAYOUT.appendChild(LMAIN);
-  app.appendChild(LAYOUT);
-  const A = LMAIN;
-  const lnavItems = [['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-qa', 'الأسئلة'], ['s-top', 'أهم ١٠'], ['s-cards', 'كروت'], ['s-exam', 'امتحان']];
-  lnavItems.forEach(([id, label]) => {
-    const b = el('button', 'stab', label);
-    b.onclick = () => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    LNAV.appendChild(b);
-  });
+  const A = el('div', 'cmain');
+  app.appendChild(A);
   A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
   A.appendChild(audioBlock(cid + '-' + L.id));
 
 
   if (L.summary && L.summary.length) {
-    A.appendChild(sec_head('s-sum', 'الخلاصة سؤال وجواب'));
+    A.appendChild(sec_head('s-sum', navLabel('s-sum')));
     const s = el('div', 'qsum-list');
     L.summary.forEach((p, k) => {
       const d = el('div', 'qsum');
@@ -1493,7 +1485,7 @@ function renderLecture(cid, lid) {
     });
   }
   if (L.keywords && L.keywords.length) {
-    A.appendChild(sec_head('s-kw', 'المصطلحات'));
+    A.appendChild(sec_head('s-kw', navLabel('s-kw')));
     const wrap = el('div', 'kwwrap');
     const box = el('div', 'kw');
     L.keywords.forEach(k => {
@@ -1507,7 +1499,7 @@ function renderLecture(cid, lid) {
   if (L.diagram) { const d = el('div', ''); d.innerHTML = L.diagram; A.appendChild(d); }
 
   if (L.points && L.points.length) {
-    A.appendChild(sec_head('s-pt', 'نقط الامتحان سؤال وجواب'));
+    A.appendChild(sec_head('s-pt', navLabel('s-pt')));
     const box = el('div', 'pts');
     L.points.forEach((p, k) => {
       const d = el('div', 'pt');
@@ -1523,7 +1515,7 @@ function renderLecture(cid, lid) {
     A.appendChild(box);
   }
   if (L.cause && L.cause.length) {
-    A.appendChild(sec_head('s-cc', 'سبب ونتيجة — ليه بيحصل كده'));
+    A.appendChild(sec_head('s-cc', navLabel('s-cc')));
     L.cause.forEach(x => {
       const d = el('div', 'cause');
       d.innerHTML = `<div class="c-what">${x.what}</div>
@@ -1533,7 +1525,7 @@ function renderLecture(cid, lid) {
     });
   }
   if (L.compare || (L.comparisons && L.comparisons.length)) {
-    A.appendChild(sec_head('s-cmp', 'المقارنات'));
+    A.appendChild(sec_head('s-cmp', navLabel('s-cmp')));
     if (L.compare) {
       if (L.compare.title) A.appendChild(el('div', 'small muted', L.compare.title));
       A.appendChild(compareTable(L.compare));
@@ -1541,12 +1533,12 @@ function renderLecture(cid, lid) {
     (L.comparisons || []).forEach(C => { if (C) A.appendChild(cmpBlock(C)); });
   }
   if (L.mistakes && L.mistakes.length) {
-    A.appendChild(sec_head('s-mis', 'أخطاء شائعة'));
+    A.appendChild(sec_head('s-mis', navLabel('s-mis')));
     const box = el('div', 'card');
     L.mistakes.forEach(m => box.appendChild(el('p', '', m + ' ✗')));
     A.appendChild(box);
   }
-  A.appendChild(sec_head('s-qa', 'الأسئلة'));
+  A.appendChild(sec_head('s-qa', navLabel('s-qa')));
   if (L.qa && L.qa.length) {
     A.appendChild(el('h3', '', 'أسئلة محلولة'));
     L.qa.forEach((q, k) => A.appendChild(qaCard(q, k)));
@@ -1581,18 +1573,18 @@ function renderLecture(cid, lid) {
     });
   }
   if (L.essay && L.essay.length) {
-    A.appendChild(el('h3', '', 'د) المقالي — إجابات نموذجية قصيرة'));
+    A.appendChild(el('h3', '', 'د) المقالي'));
     L.essay.forEach(E => A.appendChild(essayCard(E)));
   }
 
   if (L.top10 && L.top10.length) {
-    A.appendChild(sec_head('s-top', 'أهم ١٠ نقط قبل الامتحان'));
+    A.appendChild(sec_head('s-top', navLabel('s-top')));
     const ol = el('ol', 'steps');
     L.top10.forEach(t => ol.appendChild(el('li', '', t)));
     A.appendChild(ol);
   }
-  if ((L.keywords || []).length) { A.appendChild(sec_head('s-cards', 'كروت المحاضرة')); A.appendChild(lecCards(L)); }
-  { const ex = lecExam(L); if (ex.children.length) { A.appendChild(sec_head('s-exam', 'امتحان المحاضرة')); A.appendChild(ex); } }
+  if ((L.keywords || []).length) { A.appendChild(sec_head('s-cards', navLabel('s-cards'))); A.appendChild(lecCards(L)); }
+  { const ex = lecExam(L); if (ex.children.length) { A.appendChild(sec_head('s-exam', navLabel('s-exam'))); A.appendChild(ex); } }
 
   lecFigures(A, L);
   const nav = el('div', 'nav2');
