@@ -142,7 +142,7 @@ tr:last-child td{border-bottom:none}
 .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
 .empty{text-align:center;padding:40px 16px;color:var(--muted)}
 .searchbox{display:flex;gap:8px;margin:12px 0}
-.searchbox input{flex:1;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;background:#fff}
+.searchbox input{flex:1;border:1px solid var(--line);border-radius:14px;padding:12px 14px;padding-inline-start:16px;font-size:16px;font-family:inherit;background:#fff;text-align:left;direction:ltr}
 hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .foot{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 10px}
 @media (min-width:640px){ body{font-size:17.5px} }
@@ -519,7 +519,8 @@ html[data-theme="dark"] .camp,html[data-theme="dark"] .dayrow{background:var(--c
 html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
 .motivlink{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-weight:800;font-size:14.5px;color:var(--accent);text-decoration:none}
 
-.dictchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dictchips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}
+.dictchips .chip{max-width:100%}
 .dictchips::-webkit-scrollbar{display:none}
 .dictchips .chip{white-space:nowrap;font-family:inherit;cursor:pointer}
 .dictchips .chip.on{background:#2f6fed;color:#fff;border-color:#2f6fed}
@@ -1127,7 +1128,6 @@ function renderCourse(cid, tab) {
   if (!c || !c.ready) { location.hash = '#/'; return; }
   const app = courseShell(cid, tab || 'lec', LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name), '#/');
   app.appendChild(el('h1', '', LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)));
-  app.appendChild(el('div', 'muted small', `${LANG === 'en' ? (c.ar || c.name) : c.name} · ${c.code || ''}<br>${c.teacher || ''}`));
 
   const list = tab === 'sec' ? (c.sections || []) : (c.lectures || []);
   list.forEach(x => {
@@ -1176,11 +1176,26 @@ function qaCard(q, k) {
     <div class="qa-body"><div class="ans-en">${q.a}</div>${q.ar ? `<div class="ans-ar"><b>${T('بالعربي:')}</b> ${q.ar}</div>` : ''}</div>`;
   return d;
 }
+function escRe(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function essayPoints(E) {
+  if (!E.plan || !E.plan.length || !E.modelEn) return null;
+  const ars = String(E.modelAr || '').split(/<br\s*\/?>/i).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (ars.length !== E.plan.length) return null;
+  const en = String(E.modelEn);
+  const idx = E.plan.map(function (k) { return en.indexOf(k); });
+  if (idx.some(function (i) { return i < 0; })) return null;
+  return E.plan.map(function (k, i) {
+    const re = new RegExp('^\\s*' + escRe(k) + '\\s*[—–-]\\s*');
+    const seg = en.slice(idx[i], i < idx.length - 1 ? idx[i + 1] : en.length).replace(/[.\s]+$/, '');
+    return { k: k, en: seg.replace(re, '').trim(), ar: ars[i].replace(re, '').trim() };
+  });
+}
 function essayCard(E) {
   const box = el('div', 'essay');
   let h = `<div class="eq">${E.q}</div>${E.en ? `<div class="eqen">${E.en}</div>` : ''}`;
-  if (E.points && E.points.length) {
-    h += `<ol class="epts">` + E.points.map(p =>
+  const PTS = (E.points && E.points.length) ? E.points : essayPoints(E);
+  if (PTS && PTS.length) {
+    h += `<ol class="epts">` + PTS.map(p =>
       `<li><b class="ekw">${p.k || ''}</b>${p.en ? ` ${p.en}` : ''}${p.ar ? `<div class="ear">${p.ar}</div>` : ''}</li>`).join('') + `</ol>`;
   } else {
     h += `${E.plan && E.plan.length ? `<ol class="epts">${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
@@ -1223,7 +1238,6 @@ function renderLecture(cid, lid) {
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('div', 'muted small', `${LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)} · ${T('محاضرة')} ${arN(L.n)}`));
   app.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${L.en || L.title}</span>`));
-  if (L.en) app.appendChild(el('div', 'muted', `<div style="font-size:14px;line-height:1.6">${L.title}</div>`));
   app.appendChild(audioBlock(cid + '-' + L.id));
 
   app.appendChild(jump([['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-mem', 'حفظ سريع'], ['s-qa', 'الأسئلة'], ['s-essay', 'المقالي'], ['s-mm', 'خريطة'], ['s-top', 'أهم ١٠']]));
@@ -1490,7 +1504,7 @@ function buildBank(cid, kind) {
 }
 function renderExam(cid, kind) {
   const c = course(cid);
-  const app = courseShell(cid, 'exam', kind === 'mid' ? tr('midBank') : tr('examMode'), `#/c/${cid}`);
+  const app = courseShell(cid, 'exam', (c && (c.name || c.ar)) || '', `#/c/${cid}`);
   if (!EXAM || EXAM.cid !== cid || EXAM.kind !== kind || EXAM.finished) {
     const bank = buildBank(cid, kind);
     if (!bank.length) { app.appendChild(el('div', 'empty', 'البنك لسه بيتجهز')); return; }
