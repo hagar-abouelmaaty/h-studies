@@ -1365,8 +1365,11 @@ function lecFigures(A, L) {
     const fig = el('figure', 'fig');
     fig.innerHTML = `<img src="${src}" alt="" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}`;
     fig.querySelector('img').onclick = () => lightbox(src, cap);
-    if (target && target.parentNode) target.parentNode.insertBefore(fig, target.nextSibling);
-    else A.appendChild(fig);
+    if (target && target.parentNode) {
+      let n = target.nextElementSibling;
+      while (n && !(n.id && /^s-/.test(n.id))) n = n.nextElementSibling;
+      target.parentNode.insertBefore(fig, n || null);
+    } else A.appendChild(fig);
   });
 }
 /* ============ lecture ============ */
@@ -1562,6 +1565,8 @@ function renderLecture(cid, lid) {
   A.appendChild(db);
   A.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
 }
+
+window.__hs = { route: () => route(), LMAIN };
 
 /* ============ section ============ */
 function renderSection(cid, sid) {
