@@ -1486,9 +1486,9 @@ function renderLecture(cid, lid) {
       if (p.q) {
         d.innerHTML = `<div class="pt-q"><span class="ptnum">${k + 1}</span><span dir="ltr">${p.q}</span></div>
           <div class="pt-a" dir="ltr">${p.a}</div>
-          <div class="pt-ar">${p.ar || p.t}</div>`;
+          <div class="pt-ar">${p.ar || p.t || p.k || ''}</div>`;
       } else {
-        d.innerHTML = `<div class="pt-ar"><b>${p.t}</b></div>${p.how ? `<div class="how">${p.how}</div>` : ''}`;
+        d.innerHTML = `<div class="pt-ar"><b>${p.t || p.k || p.en || ''}</b></div>${(p.how || p.en) ? `<div class="how">${p.how || p.en}</div>` : ''}`;
       }
       box.appendChild(d);
     });
