@@ -476,7 +476,8 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 .lbox{position:fixed;inset:0;z-index:9998;background:rgba(8,12,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
 .lbox img{max-width:100%;max-height:82vh;border-radius:10px}
 .lbox .lcap{color:#dbe3f5;font-size:13px;text-align:center;max-width:90%}
-#app p,#app li,#app td,#app th,#app .qsum-q,#app .qsum-a,#app .kwe,#app .kwa,#app .pt-q,#app .pt-a,#app .pt-ar,#app .pt-ar b,#app .c-ar,#app .c-what,#app .memline{overflow-wrap:anywhere;word-break:break-word}
+#app p,#app li,#app .qsum-q,#app .qsum-a,#app .kwe,#app .kwa,#app .pt-q,#app .pt-a,#app .pt-ar,#app .pt-ar b,#app .c-ar,#app .c-what,#app .memline{overflow-wrap:anywhere;word-break:break-word}
+#app td,#app th{overflow-wrap:break-word;word-break:normal}
 /* side tabs (course) */
 .cwrap{display:flex;gap:10px;align-items:flex-start}
 .sidetabs{position:sticky;top:56px;flex:0 0 78px;display:flex;flex-direction:column;gap:6px;padding:4px 0 18px;max-height:calc(100vh - 72px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -1024,12 +1025,12 @@ function wrapLatin(el) {
     if (n.parentNode && n.parentNode.nodeName === 'BDI') return;
     const t = n.nodeValue;
     if (!/[A-Za-z]/.test(t)) return;
-    const parts = t.split(LATIN_RE);
+    const parts = t.split(/([A-Za-z\u00C0-\u00FF][A-Za-z0-9\u00C0-\u00FF'\u2019\u2032\u2033\-\u2013]*)/);
     if (parts.length < 2) return;
     const frag = document.createDocumentFragment();
     parts.forEach(function (p) {
       if (!p) return;
-      if (LATIN_RE.test(p) && p === p.match(LATIN_RE)[0]) {
+      if (/^[A-Za-z\u00C0-\u00FF]/.test(p)) {
         const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = p; frag.appendChild(b);
       } else { frag.appendChild(document.createTextNode(p)); }
     });
