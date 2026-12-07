@@ -1442,7 +1442,7 @@ function renderLecture(cid, lid) {
   });
   A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
-  A.appendChild(audioBlock(cid + '-' + L.id));
+  A.appendChild(audioBlock(cid + '-l' + L.n));
 
 
   if (L.summary && L.summary.length) {
