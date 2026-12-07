@@ -636,6 +636,22 @@ html[data-theme="dark"] .tool-card{background:var(--card)}
 .simg-i{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block}
 .zoomov{position:fixed;inset:0;background:rgba(12,18,32,.92);display:flex;align-items:center;justify-content:center;z-index:9999;padding:10px}
 .zoomov img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+
+/* ===== app lock ===== */
+body.locked #app,body.locked #topbar,body.locked .bottom,body.locked #splash{display:none!important}
+#lock{position:fixed;inset:0;z-index:99999;background:linear-gradient(165deg,#2f6fed 0%,#1b3fb8 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;color:#fff;direction:rtl;font-family:inherit}
+#lock .lk-title{font-size:21px;font-weight:800}
+#lock .lk-sub{font-size:13px;opacity:.85;margin-top:-4px}
+#lock .dots{display:flex;gap:14px;margin:10px 0 2px}
+#lock .dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.32);transition:.15s}
+#lock .dot.on{background:#fff;transform:scale(1.1)}
+#lock .err{min-height:20px;font-size:13px;color:#ffd9d9;font-weight:600}
+#lock .pad{display:grid;grid-template-columns:repeat(3,74px);gap:12px;margin-top:4px}
+#lock .pk{height:62px;border-radius:18px;background:rgba(255,255,255,.16);color:#fff;border:0;font-size:22px;font-weight:700;cursor:pointer}
+#lock .pk:active{background:rgba(255,255,255,.32)}
+#lock .pk.wide{font-size:17px}
+#lockbtn{position:fixed;top:9px;left:9px;z-index:9000;width:34px;height:34px;border-radius:12px;border:1px solid #dfe6f5;background:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(20,40,90,.08)}
+
 </style>
 </head>
 <body>
@@ -2460,6 +2476,70 @@ route();
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
   }
+})();
+
+/* ============ app lock ============ */
+(function () {
+  var KEY = 'hs_unlock_v1';
+  var HASH = 'a860d24f31d82a4fbf73c4239d615936fcdfbd6d08319ba3807303469a0a35d1';
+  var body = document.body;
+  function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function locked() { try { return localStorage.getItem(KEY) !== '1'; } catch (e) { return true; } }
+  function addBtn() {
+    if (document.getElementById('lockbtn')) return;
+    var b = document.createElement('button');
+    b.id = 'lockbtn'; b.type = 'button'; b.title = 'قفل التطبيق'; b.setAttribute('aria-label', 'قفل');
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    b.onclick = function () { window.__lockApp(); };
+    body.appendChild(b);
+  }
+  function show() {
+    if (document.getElementById('lock')) return;
+    body.classList.add('locked');
+    var lb = document.getElementById('lockbtn'); if (lb) lb.style.display = 'none';
+    var w = document.createElement('div');
+    w.id = 'lock';
+    var keys = '';
+    [1,2,3,4,5,6,7,8,9].forEach(function (n) { keys += '<button class="pk" data-n="' + n + '">' + n + '</button>'; });
+    keys += '<button class="pk wide" data-del="1">مسح</button><button class="pk" data-n="0">0</button><button class="pk wide" data-clear="1">إلغاء</button>';
+    w.innerHTML = '<div class="lk-title">التطبيق مقفول</div><div class="lk-sub">اكتبي الكود عشان يفتح المحتوى</div>'
+      + '<div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>'
+      + '<div class="err"></div><div class="pad">' + keys + '</div>';
+    body.appendChild(w);
+    var dots = w.querySelectorAll('.dot'), err = w.querySelector('.err'), buf = [];
+    function paint() { Array.prototype.forEach.call(dots, function (d, i) { d.classList.toggle('on', i < buf.length); }); }
+    function check() {
+      var enc = new TextEncoder().encode(buf.join(''));
+      crypto.subtle.digest('SHA-256', enc).then(function (d) {
+        if (hex(d) === HASH) {
+          try { localStorage.setItem(KEY, '1'); } catch (e) {}
+          body.classList.remove('locked');
+          if (w.parentNode) w.parentNode.removeChild(w);
+          addBtn();
+        } else {
+          err.textContent = 'الكود غلط، جرّبي تاني';
+          buf = []; paint();
+          setTimeout(function () { err.textContent = ''; }, 2200);
+        }
+      });
+    }
+    w.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('button') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-del')) { buf.pop(); paint(); return; }
+      if (t.hasAttribute('data-clear')) { buf = []; paint(); err.textContent = ''; return; }
+      var n = t.getAttribute('data-n');
+      if (n === null) return;
+      if (buf.length >= 4) return;
+      buf.push(n); paint();
+      if (buf.length === 4) check();
+    });
+  }
+  window.__lockApp = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    show();
+  };
+  if (locked()) show(); else addBtn();
 })();
 
 </script>
