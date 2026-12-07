@@ -1027,7 +1027,7 @@ if (window.SECTIONS) {
     if (!s || !(s.sections || []).length) return;
     c.sections = s.sections.map((x, i) => {
       const o = Object.assign({}, x);
-      o.n = x.n || i + 1; o.id = 's' + o.n;
+      o.n = x.n || i + 1; o.id = 's' + o.n; o.key = c.id + '-s' + o.n;
       o.title = x.titleAr || x.title || ''; o.titleAr = o.title; o.en = x.titleEn || x.en || '';
       return o;
     });
@@ -1371,7 +1371,7 @@ function segBar() {
 function secQDeck(cid) {
   const out = [], pack = window.SECQ || {};
   (course(cid).sections || []).forEach(S => {
-    const p = pack[S.id]; if (!p) return;
+    const p = pack[S.key || (course(cid).id + '-' + S.id)]; if (!p) return;
     (p.mcq || []).forEach(q => {
       const ai = q.options.findIndex(o => o.id === q.okId);
       if (ai < 0) return;
@@ -1385,7 +1385,7 @@ function secEmpty(app, msg) {
 }
 function secPlanBlock(cid) {
   const c = course(cid), arr = c.sections || [], box = el('div', '');
-  const keyOf = S => 'sec-' + S.id;
+  const keyOf = S => 'sec-' + (S.key || S.id);
   const doneN = arr.filter(S => plan[keyOf(S)]).length;
   const saved = (function () { try { return localStorage.getItem('hs_exd_sec_' + cid) || ''; } catch (e) { return ''; } })();
   const meta = el('div', 'plan-meta');
