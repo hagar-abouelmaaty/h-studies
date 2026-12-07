@@ -470,6 +470,12 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 .kwchip .kwe{flex:0 0 34%;text-align:left;direction:ltr;font-family:Inter,system-ui,sans-serif}
 .kwchip .kwa{flex:1 1 auto;text-align:right;direction:rtl;unicode-bidi:isolate}
 .ytic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin-inline-start:6px}
+.fig{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig img{width:100%;display:block;cursor:zoom-in}
+.fig figcaption{font-size:13px;color:var(--muted);padding:8px 12px;line-height:1.6}
+.lbox{position:fixed;inset:0;z-index:9998;background:rgba(8,12,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.lbox img{max-width:100%;max-height:82vh;border-radius:10px}
+.lbox .lcap{color:#dbe3f5;font-size:13px;text-align:center;max-width:90%}
 /* side tabs (course) */
 .cwrap{display:flex;gap:10px;align-items:flex-start}
 .sidetabs{position:sticky;top:56px;flex:0 0 76px;display:flex;flex-direction:column;gap:6px;padding:4px 0 18px}
@@ -1109,7 +1115,6 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-  app.appendChild(searchBar());
     app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
   const tools = el('div', 'grid');
   [['#/c/mol/exam', 'exam', 'وضع الامتحان'],
@@ -1345,6 +1350,25 @@ function lecExam(L) {
   });
   return box;
 }
+
+function lightbox(src, cap) {
+  const ov = el('div', 'lbox');
+  ov.innerHTML = `<img src="${src}" alt=""><div class="lcap">${cap || ''}</div>`;
+  ov.onclick = () => ov.remove();
+  document.body.appendChild(ov);
+}
+function lecFigures(A, L) {
+  (L.images || []).filter(im => im && im.file).forEach(im => {
+    const target = document.getElementById(im.block || 's-sum') || document.getElementById('s-top');
+    const cap = LANG === 'en' ? (im.en || im.ar || '') : (im.ar || im.en || '');
+    const src = 'img/' + String(im.file).replace(/^\/+/, '');
+    const fig = el('figure', 'fig');
+    fig.innerHTML = `<img src="${src}" alt="" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}`;
+    fig.querySelector('img').onclick = () => lightbox(src, cap);
+    if (target && target.parentNode) target.parentNode.insertBefore(fig, target.nextSibling);
+    else A.appendChild(fig);
+  });
+}
 /* ============ lecture ============ */
 function renderLecture(cid, lid) {
   const c = course(cid), L = lec(cid, lid);
@@ -1528,6 +1552,7 @@ function renderLecture(cid, lid) {
   if ((L.keywords || []).length) { A.appendChild(sec_head('s-cards', 'كروت المحاضرة')); A.appendChild(lecCards(L)); }
   { const ex = lecExam(L); if (ex.children.length) { A.appendChild(sec_head('s-exam', 'امتحان المحاضرة')); A.appendChild(ex); } }
 
+  lecFigures(A, L);
   const nav = el('div', 'nav2');
   if (i > 0) { const p = el('a', 'btn ghost', '‹ السابق'); p.href = `#/c/${cid}/${arr[i - 1].id}`; nav.appendChild(p); }
   if (i < arr.length - 1) { const nx = el('a', 'btn', 'التالي ›'); nx.href = `#/c/${cid}/${arr[i + 1].id}`; nav.appendChild(nx); }
