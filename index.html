@@ -484,8 +484,9 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 #app td,#app th{overflow-wrap:break-word;word-break:normal}
 .kw .kwe,.kw .kwa{overflow-wrap:break-word;word-break:normal;hyphens:none}
 @media (max-width:600px){
-  table.cmp{font-size:10.5px;width:100%;min-width:0;table-layout:auto}
-  table.cmp th,table.cmp td{padding:4px 4px;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;hyphens:auto}
+  #app table.cmp{font-size:10.5px;width:100%;min-width:0;table-layout:auto}
+  #app table.cmp th,#app table.cmp td{padding:4px 4px;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;hyphens:auto}
+  #app table.cmp td *,#app table.cmp th *{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
   .scroll{max-width:100%;overflow-x:auto}
   .cmp-t{font-size:11.5px;margin:10px 0 3px}
   .kw .kwc{grid-template-columns:1fr;row-gap:4px}
