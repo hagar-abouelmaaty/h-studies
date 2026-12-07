@@ -359,9 +359,7 @@ table.cmp td{vertical-align:top}
 .sp-name{font-size:22px;font-weight:800;margin-top:14px;letter-spacing:.2px}
 .sp-sub{font-size:13px;opacity:.85;margin-top:6px}
 /* ===== design tokens ===== */
-:root{--tap:48px;--fs-base:18px}
-html[data-fs="s"]{--fs-base:16.5px}
-html[data-fs="l"]{--fs-base:20px}
+:root{--tap:48px;--fs-base:20px}
 html{background:#f4f6fb}
 body{font-size:var(--fs-base)}
 button,.btn,.chip,.tab,.back,.iconbtn{min-height:44px}
@@ -975,11 +973,10 @@ const sc = window.scrollY;
 
 /* ============ theme / font size ============ */
 function applyTheme(t) { document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); }
-function applyFs(v) { if (v && v !== 'n') document.documentElement.setAttribute('data-fs', v); else document.documentElement.removeAttribute('data-fs'); }
 function setTheme(t) { LS.set('theme', t); applyTheme(t); }
-function setFs(v) { LS.set('fs', v); applyFs(v); }
 applyTheme(LS.get('theme', 'light'));
-applyFs(LS.get('fs', 'n'));
+try { localStorage.removeItem('hg_fs'); } catch (e) { }
+document.documentElement.removeAttribute('data-fs');
 
 /* ============ resume ============ */
 const IMGVER = '?v=19';
@@ -1133,15 +1130,6 @@ function renderSettings() {
   const sw = th.querySelector('.sw');
   sw.onclick = () => { const on = !sw.classList.contains('on'); sw.classList.toggle('on', on); setTheme(on ? 'dark' : 'light'); };
   app.appendChild(th);
-
-  const fsr = el('div', 'row');
-  fsr.innerHTML = `<div style="flex:1"><div class="rl">${T('حجم الخط')}</div><div class="rd">${T('كبير كفاية للقراية على الموبايل')}</div></div><div class="seg"><button data-v="s">${T('صغير')}</button><button data-v="n">${T('عادي')}</button><button data-v="l">${T('كبير')}</button></div>`;
-  const cur = LS.get('fs', 'n');
-  fsr.querySelectorAll('.seg button').forEach(b => {
-    if (b.dataset.v === cur) b.classList.add('on');
-    b.onclick = () => { setFs(b.dataset.v); fsr.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); };
-  });
-  app.appendChild(fsr);
 
   const auRow = el('div', 'row');
   const nTracks = Object.keys(window.AUDIO || {}).length;
