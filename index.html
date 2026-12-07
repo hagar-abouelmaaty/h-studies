@@ -1464,20 +1464,13 @@ function renderLecture(cid, lid) {
   if (L.keywords && L.keywords.length) {
     A.appendChild(sec_head('s-kw', 'المصطلحات'));
     const wrap = el('div', 'kwwrap');
-    const btn = el('button', 'kwbtn', 'غطي الإنجليزي وأنا أسأل نفسي');
     const box = el('div', 'kw');
     L.keywords.forEach(k => {
       const d = el('div', 'kwc');
       d.innerHTML = `<div class="kwa">${k.ar}</div><div class="kwe">${k.en}</div>`;
-      const e = d.querySelector('.kwe');
-      e.onclick = () => e.classList.toggle('show');
       box.appendChild(d);
     });
-    btn.onclick = () => {
-      const on = wrap.classList.toggle('hide-en');
-      btn.textContent = on ? T('اكشفي الإنجليزي') : T('غطي الإنجليزي وأنا أسأل نفسي');
-    };
-    wrap.appendChild(btn); wrap.appendChild(box);
+    wrap.appendChild(box);
     A.appendChild(wrap);
   }
   if (L.diagram) { const d = el('div', ''); d.innerHTML = L.diagram; A.appendChild(d); }
