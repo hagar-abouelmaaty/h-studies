@@ -484,9 +484,9 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 #app td,#app th{overflow-wrap:break-word;word-break:normal}
 .kw .kwe,.kw .kwa{overflow-wrap:break-word;word-break:normal;hyphens:none}
 @media (max-width:600px){
-  #app table.cmp{font-size:10.5px;width:100%;min-width:0;table-layout:auto}
-  #app table.cmp th,#app table.cmp td{padding:4px 4px;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;hyphens:auto}
-  #app table.cmp td *,#app table.cmp th *{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
+  #app table.cmp{font-size:11px;width:auto;min-width:100%;table-layout:auto}
+  #app table.cmp th,#app table.cmp td{padding:5px 6px;line-height:1.35;word-break:normal;overflow-wrap:break-word;hyphens:none}
+  #app table.cmp td *,#app table.cmp th *{overflow-wrap:break-word;word-break:normal;hyphens:none}
   .scroll{max-width:100%;overflow-x:auto}
   .cmp-t{font-size:11.5px;margin:10px 0 3px}
   .kw .kwc{grid-template-columns:1fr;row-gap:4px}
@@ -1314,7 +1314,7 @@ function cmpBlock(C) {
   parts.forEach(([key, dir, align, title]) => {
     const d = C[key]; if (!d || !d.headers || !d.headers.length) return;
     if (title) { const t = el('div', 'cmp-t', title); t.style.textAlign = align; box.appendChild(t); }
-    const sc = el('div', 'scroll'); if (box.children.length > 1) sc.style.marginTop = '10px';
+    const sc = el('div', 'scroll'); sc.setAttribute('dir', dir); if (box.children.length > 1) sc.style.marginTop = '10px';
     sc.innerHTML = `<table class="cmp" dir="${dir}"><thead><tr>${d.headers.map(h => `<th>${normTxt(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(c => `<td>${normTxt(c)}</td>`).join('')}</tr></tbody>`).join('')}</tbody></table>`;
     sc.style.textAlign = align;
     box.appendChild(sc);
