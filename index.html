@@ -685,7 +685,7 @@ function motivOfDay(){
 }
 
 /* ============ language (chrome only) ============ */
-let LANG = LS.get('lang2', 'en');
+let LANG = 'en';
 const EN = {
  'الرئيسية':'Home','المقالي':'Essays','الدليل':'Guide','المحاضرات':'Lectures','السكاشن':'Sections',
  'امتحان':'Exam','كروت':'Cards','خطة المراجعة':'Study plan','أهم ١٠':'Top 10','‹ رجوع':'‹ Back',
@@ -991,9 +991,7 @@ function setTop(title, backHash) {
   const dict = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M9 7h7M9 11h7"/></svg>');
   dict.href = '#/dict'; dict.setAttribute('aria-label', 'dictionary');
   t.appendChild(dict);
-  const lang = el('button', 'iconbtn lang', LANG === 'en' ? 'ع' : 'EN');
-  lang.setAttribute('aria-label', 'language'); lang.onclick = () => setLang(LANG === 'en' ? 'ar' : 'en');
-  t.appendChild(lang); t.appendChild(srch); t.appendChild(gear);
+  t.appendChild(srch); t.appendChild(gear);
 }
 function setTabs(active) {
   const tabs = [['#/', tr('home')], ['#/guide', tr('guide')]];
