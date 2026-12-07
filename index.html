@@ -910,6 +910,7 @@ applyTheme(LS.get('theme', 'light'));
 applyFs(LS.get('fs', 'n'));
 
 /* ============ resume ============ */
+const IMGVER = '?v=19';
 let CUR = location.hash || '#/';
 let saveT = 0;
 function saveResume() {
@@ -1517,7 +1518,7 @@ function lecFigures(A, L) {
     const BMAP = { keywords: 's-kw', summary: 's-sum', points: 's-pt', cause: 's-cc', mistakes: 's-mis', compare: 's-cmp', takeaway: 's-sum', top10: 's-top', exam: 's-exam' };
     const target = document.getElementById(BMAP[im.block] || im.block || 's-sum') || document.getElementById('s-top');
     const cap = LANG === 'en' ? (im.en || im.ar || '') : (im.ar || im.en || '');
-    const src = 'img/' + String(im.file).replace(/^\/+/, '');
+    const src = 'img/' + String(im.file).replace(/^\/+/, '') + IMGVER;
     const fig = el('figure', 'fig');
     fig.innerHTML = `<img src="${src}" alt="" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}`;
     fig.querySelector('img').onclick = () => lightbox(src, cap);
