@@ -1532,7 +1532,7 @@ function campBlock(cid) {
   const total = lecs.length;
   const pct = total ? Math.round(doneN * 100 / total) : 0;
   const pw = el('div', 'pwrap');
-  pw.innerHTML = `<div class="ptop"><span>خلصتي ${arN(doneN)} من ${arN(total)} محاضرة</span><span>${arN(pct)}٪</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
+  pw.innerHTML = `<div class="ptop"><span>خلصتي ${arN(doneN)} من ${cntL(total)}</span><span>${arN(pct)}٪</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
   box.appendChild(pw);
 
   const left = dayDiff(todayISO(), cur);
