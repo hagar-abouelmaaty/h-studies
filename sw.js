@@ -1,4 +1,4 @@
-const CACHE = 'hagar-v2';
+const CACHE = 'hagar-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const nav = e.request.mode === 'navigate';
   if (nav) {
-    e.respondWith(fetch(e.request).then(res => {
+    e.respondWith(fetch(e.request, {cache: 'no-store'}).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
       return res;
