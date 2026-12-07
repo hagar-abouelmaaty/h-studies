@@ -1084,18 +1084,23 @@ function wrapLatin(el) {
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
   const nodes = [];
   while (walk.nextNode()) nodes.push(walk.currentNode);
+  const AR = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
   nodes.forEach(function (n) {
     if (n.parentNode && n.parentNode.nodeName === 'BDI') return;
     const t = n.nodeValue;
     if (!/[A-Za-z]/.test(t)) return;
-    const parts = t.split(/([A-Za-z\u00C0-\u00FF][A-Za-z0-9\u00C0-\u00FF'\u2019\u2032\u2033\-\u2013]*)/);
-    if (parts.length < 2) return;
+    const parts = t.split(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)/);
     const frag = document.createDocumentFragment();
     parts.forEach(function (p) {
       if (!p) return;
-      if (/^[A-Za-z\u00C0-\u00FF]/.test(p)) {
-        const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = p; frag.appendChild(b);
-      } else { frag.appendChild(document.createTextNode(p)); }
+      if (AR.test(p) || !/[A-Za-z]/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(p);
+      if (m[1]) frag.appendChild(document.createTextNode(m[1]));
+      if (m[2]) {
+        const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr');
+        b.textContent = m[2]; frag.appendChild(b);
+      }
+      if (m[3]) frag.appendChild(document.createTextNode(m[3]));
     });
     n.parentNode.replaceChild(frag, n);
   });
