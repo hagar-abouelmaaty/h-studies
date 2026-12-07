@@ -31,7 +31,7 @@ body{
   -webkit-text-size-adjust:100%;
 }
 a{color:inherit;text-decoration:none}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.wrap{max-width:720px;margin:0 auto;padding:8px 16px 0}
 header.top{
   position:sticky;top:0;z-index:40;background:rgba(244,246,251,.94);
   backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);
@@ -256,7 +256,7 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .dg svg{display:block;width:100%;height:auto}
 .dg .cap{font-size:13.5px;color:var(--muted);text-align:center;margin-top:6px}
 
-.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;scroll-padding-inline:16px}
 .jump::-webkit-scrollbar{display:none}
 .jump .chip{flex:0 0 auto;font-size:13.5px;padding:7px 12px}
 
@@ -692,6 +692,10 @@ html[data-theme="dark"] .ans-list .ae{color:var(--accent)}
 html[data-theme="dark"] .ans-note{color:var(--muted)}
 html[data-theme="dark"] .kwe{color:var(--ink)}
 html[data-theme="dark"] .lab,html[data-theme="dark"] .simg-i{background:var(--card)}
+
+h1.sec-h1{font-size:19px;line-height:1.45;margin:6px 0 10px;font-weight:800}
+h1.sec-h1 .sh-ar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+h1.sec-h1 .sh-en{font-size:12.5px;font-weight:700;color:var(--muted);font-family:Georgia,serif;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1584,7 +1588,7 @@ function audioBlock(id, titleAr) {
     const dstr = dur ? arN(mm + ':' + String(ss).padStart(2, '0')) : '';
     box.innerHTML = `<div class="audio-head"><span class="aico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">${titleAr ? (LANG === 'en' ? 'Listen to the section' : titleAr) : T('اسمعي المحاضرة')}</div></div></div>`;
     const au = document.createElement('audio');
-    au.controls = true; au.preload = 'none'; au.setAttribute('playsinline', ''); au.src = src;
+    au.controls = true; au.preload = 'metadata'; au.setAttribute('playsinline', ''); au.src = src;
     box.appendChild(au);
     return box;
   }
@@ -2077,7 +2081,14 @@ function renderSection(cid, sid) {
   setTop(LANG === 'en' ? 'Section ' + nNum : `سكشن ${nNum}`, `#/c/${cid}/sec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('سكشن')} ${nNum}`));
-  app.appendChild(el('h1', '', secTitle(S)));
+  (function () {
+    const tAr = S.titleAr || '', tEn = S.titleEn || '';
+    const h = el('h1', 'sec-h1');
+    const main = tAr || tEn;
+    const sub = (tAr && tEn) ? tEn : '';
+    h.innerHTML = '<div class="sh-ar">' + main + '</div>' + (sub ? '<div class="sh-en" dir="ltr">' + sub + '</div>' : '');
+    app.appendChild(h);
+  })();
   app.appendChild(audioBlock(cid + '-s' + nNum, 'اسمعي شرح السكشن'));
   const _vb = videoBlock(cid + '-s' + nNum); if (_vb) app.appendChild(_vb);
 
