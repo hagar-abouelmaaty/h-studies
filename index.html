@@ -180,6 +180,8 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .mm-b ul{margin:0;padding-inline-start:18px}
 .mm-b li{font-size:15px;margin:4px 0;color:#33405c}
 /* exam */
+.tctl{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;margin-inline-start:8px;cursor:pointer}
+.tctl.paused{background:#ffb020;color:#17203a}
 .tstart{border:0;border-radius:999px;background:#fff;color:#17203a;font-weight:800;font-size:13px;padding:7px 16px;margin-inline-end:10px;cursor:pointer}
 .timer{position:sticky;top:60px;z-index:30;background:#17203a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;font-size:17px;margin:12px 0}
 .score{background:linear-gradient(135deg,#0b7a5c,#12a37a);color:#fff;border-radius:20px;padding:22px;text-align:center;margin:14px 0}
@@ -1588,11 +1590,29 @@ function renderExam(cid, kind) {
     const upd = () => { const n = $('#tleft'); if (n) n.textContent = fmt(Math.max(0, EXAM.left)); };
     upd();
     clearInterval(EXAM.timer);
+    const tick = () => { EXAM.timer = setInterval(() => { EXAM.left--; upd(); if (EXAM.left <= 0) { clearInterval(EXAM.timer); EXAM.timer = null; finishExam(); } }, 1000); };
     const startBtn = $('#tstart', t);
+    const pauseBtn = el('button', 'tctl', '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>');
+    pauseBtn.setAttribute('aria-label', 'pause');
+    pauseBtn.style.display = 'none';
+    const resetBtn = el('button', 'tctl', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>');
+    resetBtn.setAttribute('aria-label', 'reset');
+    resetBtn.style.display = 'none';
+    t.appendChild(pauseBtn); t.appendChild(resetBtn);
     if (startBtn) startBtn.onclick = () => {
       if (EXAM.timer) return;
-      startBtn.remove();
-      EXAM.timer = setInterval(() => { EXAM.left--; upd(); if (EXAM.left <= 0) { clearInterval(EXAM.timer); finishExam(); } }, 1000);
+      startBtn.remove(); pauseBtn.style.display = ''; resetBtn.style.display = '';
+      tick();
+    };
+    pauseBtn.onclick = () => {
+      if (EXAM.timer) { clearInterval(EXAM.timer); EXAM.timer = null; pauseBtn.classList.add('paused'); }
+      else { tick(); pauseBtn.classList.remove('paused'); }
+    };
+    resetBtn.onclick = () => {
+      if (!confirm(T('تصفير المؤقت؟'))) return;
+      clearInterval(EXAM.timer); EXAM.timer = null;
+      EXAM.left = EXAM.qs.length * 90; upd();
+      pauseBtn.classList.remove('paused');
     };
     EXAM.qs.forEach((q, k) => {
       const box = el('div', 'mcq');
