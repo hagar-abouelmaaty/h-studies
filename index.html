@@ -1218,7 +1218,11 @@ function scheduleDir() {
   if (_dirTimer) return;
   _dirTimer = setTimeout(function () { _dirTimer = null; applyDir(document.getElementById('app')); }, 60);
 }
-function route() { route0(); scheduleDir(); }
+function syncLock() {
+  var lb = document.getElementById('lockbtn'); if (!lb) return;
+  lb.style.display = document.querySelector('.back') ? 'none' : 'flex';
+}
+function route() { route0(); scheduleDir(); syncLock(); }
 function route0() {
   const h = (location.hash || '#/').replace(/^#\/?/, '').split('?')[0];
   const p = h.split('/').filter(Boolean);
@@ -2582,6 +2586,7 @@ route();
     b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
     b.onclick = function () { window.__lockApp(); };
     body.appendChild(b);
+    if (typeof syncLock === 'function') syncLock();
   }
   function show() {
     if (document.getElementById('lock')) return;
