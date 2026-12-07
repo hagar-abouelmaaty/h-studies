@@ -951,8 +951,6 @@ function renderSettings() {
 
 
 
-  app.appendChild(el('div', 'note', '<b>عن التطبيق:</b> كل الكلام من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم. مفيش حاجة من برّه المحاضرات. التطبيق شغال من غير نت، وبيحفظ تقدّمك على جهازك.'));
-  app.appendChild(el('div', 'foot', 'النسخة ١.٠'));
 }
 
 /* ============ router ============ */
@@ -1585,8 +1583,6 @@ function wrongCount() { return Object.keys(wrongAll()).length; }
 /* ============ university news ============ */
 /* ضيف خبر جديد هنا: {t:'العنوان', d:'التفاصيل', at:'YYYY-MM-DD'} — سيبها فاضية لو مفيش خبر متأكد */
 const UNI_LINKS = [
-  { t: 'جامعة المنصورة الجديدة — الموقع الرسمي', u: 'https://www.nmu.edu.eg/' },
-  { t: 'كلية العلوم — جامعة المنصورة الجديدة', u: 'https://www.nmu.edu.eg/ar/faculties/6/%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85' },
   { t: 'الصفحة الرسمية للجامعة على فيسبوك', u: 'https://www.facebook.com/NMU2021' }
 ];
 const UNI_NEWS = [];
@@ -1682,9 +1678,6 @@ function renderGuide() {
   setTop(tr('guide'), '#/'); setTabs('#/guide');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(newsBlock());
-  const des = el('div', 'note');
-  des.innerHTML = '<b>' + T('تصميم التطبيق:') + '</b> هاجر صالح إبراهيم أبو المعاطي<br><span style="color:var(--muted)">' + T('الفكرة والتصميم وترتيب المحتوى.') + '</span>';
-  app.appendChild(des);
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
 }
 
