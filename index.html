@@ -1045,16 +1045,16 @@ function renderHome() {
   const rz = resumeCard(); if (rz) app.appendChild(rz);
   app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
   const tools = el('div', 'grid');
-  [['#/c/mol/exam', 'exam', 'وضع الامتحان', 'بمؤقت وتصحيح ودرجة'],
-   ['#/c/mol/mid', 'mid', 'بنك الميدتيرم', 'أسئلة الميدتيرم محلولة'],
-   ['#/c/mol/cards', 'cards', 'كروت المصطلحات', ''],
-   ['#/c/mol/plan', 'plan', 'خطة المراجعة', ''],
-   ['#/mistakes', 'exam', 'أخطائي', 'الأسئلة اللي غلطتي فيها'],
-   ['#/dict', 'cards', 'القاموس', 'كل المصطلحات عربي وإنجليزي'],
-   ['#/c/mol/top', 'top', 'أهم ١٠ نقط', 'ورقة قبل الامتحان']].forEach(([h, i, t, s]) => {
+  [['#/c/mol/exam', 'exam', 'وضع الامتحان'],
+   ['#/c/mol/mid', 'mid', 'بنك الميدتيرم'],
+   ['#/c/mol/cards', 'cards', 'كروت المصطلحات'],
+   ['#/c/mol/plan', 'plan', 'خطة المراجعة'],
+   ['#/mistakes', 'exam', 'أخطائي'],
+   ['#/dict', 'cards', 'القاموس'],
+   ['#/c/mol/top', 'top', 'أهم ١٠ نقط']].forEach(([h, i, t]) => {
     const a = el('a', 'course-card'); a.href = h;
     a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
-      <div style="flex:1"><div class="t">${T(t)}</div><div class="s">${T(s)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+      <div style="flex:1"><div class="t">${T(t)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
     tools.appendChild(a);
   });
   app.appendChild(tools);
