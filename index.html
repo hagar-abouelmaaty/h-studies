@@ -1199,17 +1199,22 @@ function wrapLatin(el) {
     if (!/[A-Za-z]/.test(t)) return;
     const parts = t.split(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)/);
     const frag = document.createDocumentFragment();
-    parts.forEach(function (p) {
-      if (!p) return;
-      if (AR.test(p) || !/[A-Za-z]/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (!p) continue;
+      if (AR.test(p) || !/[A-Za-z]/.test(p)) { frag.appendChild(document.createTextNode(p)); continue; }
       const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(p);
-      if (m[1]) frag.appendChild(document.createTextNode(m[1]));
+      const prev = i > 0 ? parts[i - 1] : '';
+      const next = i < parts.length - 1 ? parts[i + 1] : '';
+      const lead = m[1] || (/[\u0600-\u06FF]$/.test(prev) ? ' ' : '');
+      const trail = m[3] || (/^[\u0600-\u06FF]/.test(next) ? ' ' : '');
+      if (lead) frag.appendChild(document.createTextNode(lead));
       if (m[2]) {
         const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr');
         b.textContent = m[2]; frag.appendChild(b);
       }
-      if (m[3]) frag.appendChild(document.createTextNode(m[3]));
-    });
+      if (trail) frag.appendChild(document.createTextNode(trail));
+    }
     n.parentNode.replaceChild(frag, n);
   });
 }
@@ -2158,6 +2163,7 @@ function buildBank(cid, kind) {
   for (let i = 0; i < pool.length && out.length < 25; i += step) out.push(pool[i]);
   return out;
 }
+let EXAM = null;
 function renderExam(cid, kind) {
   const c = course(cid);
   const app = courseShell(cid, 'exam', (c && cname(c)) || '', `#/c/${cid}`);
