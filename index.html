@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#2f6fed">
-<title>H</title>
+<title>Hagar</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -462,6 +462,10 @@ html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
 .motiv{margin:14px 0 22px;scroll-margin-top:64px}
 .mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
 html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+.kwlist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.kwchip{display:inline-flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}
+.kwchip b{direction:ltr;font-family:Inter,system-ui,sans-serif;font-size:12.5px;color:var(--accent)}
+.kwchip i{font-style:normal;font-size:11.5px;color:var(--muted)}
 /* today plan + dictionary + mistakes */
 .today{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
 .tk{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.3px;margin-bottom:8px}
@@ -514,7 +518,7 @@ html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
 </head>
 <body>
 <script>try{var t=localStorage.getItem("hg_theme");if(t)document.documentElement.setAttribute("data-theme",JSON.parse(t));var f=localStorage.getItem("hg_fs");if(f)document.documentElement.setAttribute("data-fs",JSON.parse(f));}catch(e){}</script>
-<div id="splash"><div class="sp-in"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M22 8c0 12 20 12 20 24S22 44 22 56"/><path d="M42 8c0 12-20 12-20 24s20 12 20 24"/><path d="M26 18h12M24 32h16M26 46h12"/></svg><div class="sp-name" style="font-size:44px;letter-spacing:1px">H</div><div class="sp-sub">مواد الجامعة</div></div></div>
+<div id="splash"><div class="sp-in"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M22 8c0 12 20 12 20 24S22 44 22 56"/><path d="M42 8c0 12-20 12-20 24s20 12 20 24"/><path d="M26 18h12M24 32h16M26 46h12"/></svg><div class="sp-name" style="font-size:38px;letter-spacing:1px">Hagar</div></div></div>
 <header class="top"><div class="top-in" id="topbar"></div></header>
 <main id="app" class="wrap"></main>
 <nav class="bottom"><div class="bottom-in" id="tabbar"></div></nav>
@@ -672,7 +676,7 @@ function resumeInfo() {
   const p = String(r.h).replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] !== 'c' || !p[1]) return null;
   const c = course(p[1]); if (!c || !c.ready) return null;
-  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: 'محاضرة ' + arN(L.n), title: L.title, c: c.ar }; }
+  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: 'محاضرة ' + arN(L.n), title: (L.en || L.title), c: c.ar }; }
   if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: 'سكشن ' + arN(S.n), title: S.title, c: c.ar }; }
   return null;
 }
@@ -727,15 +731,25 @@ function buildIndex() {
   });
   return out;
 }
+let XMAP = null;
+function xmap() {
+  if (XMAP) return XMAP;
+  XMAP = {};
+  const add = (a, b) => { if (!a || !b) return; (XMAP[a] = XMAP[a] || []).push(b); (XMAP[b] = XMAP[b] || []).push(a); };
+  DB.courses.forEach(c => (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => add(norm(k.ar), norm(k.en)))));
+  return XMAP;
+}
 function searchAll(q) {
-  const terms = norm(q).split(' ').filter(Boolean);
-  if (!terms.length) return [];
+  const raw = norm(q).split(' ').filter(Boolean);
+  if (!raw.length) return [];
+  const M = xmap();
+  const terms = raw.map(t => { const v = [t]; (M[t] || []).forEach(x => { if (v.indexOf(x) < 0) v.push(x); }); return v; });
   if (!IDX) IDX = buildIndex();
   const res = [];
   for (const it of IDX) {
     const n = norm(it.text);
     let sc = 0, ok = true;
-    for (const t of terms) { const i = n.indexOf(t); if (i < 0) { ok = false; break; } sc += (i === 0 ? 3 : 1); }
+    for (const alt of terms) { let best = -1; for (const t of alt) { const i = n.indexOf(t); if (i >= 0) { best = Math.max(best, i); } } if (best < 0) { ok = false; break; } sc += (best === 0 ? 3 : 1); }
     if (!ok) continue;
     if (it.type === 'عنوان') sc += 2;
     res.push({ it, sc });
@@ -767,7 +781,7 @@ function renderSearch() {
     if (!r.length) { out.appendChild(el('div', 'note', 'مفيش حاجة بالكلمة دي. جرّبي كلمة تانية أو كلمة إنجليزي.')); return; }
     let last = '';
     r.forEach(({ it }) => {
-      const key = it.course + ' · محاضرة ' + arN(it.n);
+      const key = it.course + ' · ' + arN(it.n);
       if (key !== last) { last = key; out.appendChild(el('div', 'sgroup', key + ' — ' + it.title)); }
       const a = el('a', 'sres'); a.href = '#/c/' + it.cid + '/' + it.lid;
       const t = it.text.slice(0, 230);
@@ -807,18 +821,10 @@ function renderSettings() {
   });
   app.appendChild(fsr);
 
-  const rs = el('div', 'row');
-  rs.innerHTML = `<div style="flex:1"><div class="rl">تصفير التقدّم</div><div class="rd">بيمسح علامات «خلصت» وخطة المراجعة</div></div><button class="btn danger" style="min-height:44px">امسح</button>`;
-  const b = rs.querySelector('button'); let armed = false;
-  b.onclick = () => {
-    if (!armed) { armed = true; b.textContent = 'متأكدة؟'; return; }
-    done = {}; plan = {}; LS.set('done', {}); LS.set('plan', {}); LS.set('last', null);
-    b.textContent = 'اتمسح'; b.disabled = true;
-  };
-  app.appendChild(rs);
+
 
   app.appendChild(el('div', 'note', '<b>عن التطبيق:</b> كل الكلام من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم. مفيش حاجة من برّه المحاضرات. التطبيق شغال من غير نت، وبيحفظ تقدّمك على جهازك.'));
-  app.appendChild(el('div', 'foot', 'النسخة ١.٠ · مواد الجامعة'));
+  app.appendChild(el('div', 'foot', 'النسخة ١.٠'));
 }
 
 /* ============ router ============ */
@@ -829,7 +835,6 @@ function route() {
   window.scrollTo(0, 0);
   CUR = location.hash || '#/';
   if (!p.length) return renderHome();
-  if (p[0] === 'essay') return renderEssayIndex();
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
@@ -865,7 +870,7 @@ function setTop(title, backHash) {
   t.appendChild(lang); t.appendChild(srch); t.appendChild(gear);
 }
 function setTabs(active) {
-  const tabs = [['#/', tr('home')], ['#/essay', tr('essay')], ['#/guide', tr('guide')]];
+  const tabs = [['#/', tr('home')], ['#/guide', tr('guide')]];
   $('#tabbar').innerHTML = tabs.map(([h, n]) => `<a href="${h}" class="${active === h ? 'on' : ''}"><span class="i">${h === active ? '●' : '○'}</span>${n}</a>`).join('');
 }
 function jump(list) {
@@ -897,11 +902,11 @@ function todayPlan() {
 
 /* ============ home ============ */
 function renderHome() {
-  setTop('H', null); setTabs('#/');
+  setTop('Hagar', null); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-  app.appendChild(el('div', 'hero', `<div style="font-size:12.5px;font-weight:800;opacity:.85;letter-spacing:.4px">مواد الجامعة</div><h1>خدي نفس وابدئي</h1>
+  app.appendChild(el('div', 'hero', `<h1>خدي نفس وابدئي</h1>
     <p>كل محاضرة فيها: صوت، خلاصة سؤال وجواب، مصطلحات تغطيها بإيدك، نقط الامتحان، مقارنات، أخطاء شائعة، حفظ سريع، وأسئلة بأربع صيغ.</p>
     <p style="margin-top:10px;font-size:13.5px;opacity:.9">${arN(totalLec)} محاضرة · خلصتي ${arN(doneCount)}</p>`));
   const mday = el('div', 'motivday');
@@ -987,7 +992,7 @@ function renderCourse(cid, tab) {
     const a = el('a', 'item'); a.href = `#/c/${cid}/${x.id}`;
     const d = done[x.id] ? '<span class="pill green">تم</span>' : '<div style="color:#b8c0d4;font-size:22px">‹</div>';
     a.innerHTML = `<div class="num">${x.n}</div><div style="flex:1;min-width:0">
-      <div class="tt">${x.title}</div>${x.en ? `<div class="en">${x.en}</div>` : ''}
+      <div class="tt">${x.en || x.title}</div>${x.en && x.title ? `<div class="en">${x.title}</div>` : ''}
       <div class="meta">${x.takeaway || ''}</div></div>${d}`;
     app.appendChild(a);
   });
@@ -1065,8 +1070,8 @@ function renderLecture(cid, lid) {
   setTop(`محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('div', 'muted small', `${c.ar} · محاضرة ${arN(L.n)}`));
-  app.appendChild(el('h1', '', L.title));
-  if (L.en) app.appendChild(el('div', 'muted', `<div style="direction:ltr;text-align:left;font-family:Georgia,serif;font-size:14.5px">${L.en}</div>`));
+  app.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${L.en || L.title}</span>`));
+  if (L.en) app.appendChild(el('div', 'muted', `<div style="font-size:14px;line-height:1.6">${L.title}</div>`));
   app.appendChild(audioBlock(cid + '-' + L.id));
   if (L.takeaway) app.appendChild(el('div', 'takeaway', `الفكرة في سطر: ${L.takeaway}`));
 
@@ -1386,14 +1391,14 @@ function renderCards(cid) {
   app.appendChild(el('h1', '', 'كروت المصطلحات'));
   app.appendChild(el('div', 'muted small', `${arN(CARD.i + 1)} من ${arN(deck.length)} · محاضرة ${arN(k.lec)}`));
   const card = el('div', 'flash');
-  card.innerHTML = CARD.show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div><div class="fh">دوس عشان تشوف المعنى</div>`;
+  card.innerHTML = CARD.show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div>`;
   card.onclick = () => { CARD.show = !CARD.show; route(); };
   app.appendChild(card);
   const row = el('div', 'nav2');
   const b1 = el('button', 'btn ghost', '‹ السابق'); b1.onclick = () => { CARD.i = (CARD.i - 1 + deck.length) % deck.length; CARD.show = false; route(); };
   const b2 = el('button', 'btn', 'التالي ›'); b2.onclick = () => { CARD.i = (CARD.i + 1) % deck.length; CARD.show = false; route(); };
   row.appendChild(b2); row.appendChild(b1); app.appendChild(row);
-  app.appendChild(el('div', 'note', 'لو عرفت المعنى قبل ما تقلب، عدّي. لو لأ، ارجعي للنقطة في المحاضرة.'));
+
 }
 
 /* ============ review plan ============ */
@@ -1406,7 +1411,7 @@ function renderPlan(cid) {
   const passes = ['١', '٢', '٣'];
   (c.lectures || []).forEach(L => {
     const row = el('div', 'plan-row');
-    row.innerHTML = `<div style="flex:1"><div class="tt">${L.n}. ${L.title}</div></div>`;
+    row.innerHTML = `<div style="flex:1"><div class="tt">${L.n}. ${L.en || L.title}</div></div>`;
     const bs = el('div', 'plan-btns');
     passes.forEach(p => {
       const key = L.id + 'p' + p;
@@ -1447,8 +1452,8 @@ function wrongCount() { return Object.keys(wrongAll()).length; }
 /* ============ university news ============ */
 /* ضيف خبر جديد هنا: {t:'العنوان', d:'التفاصيل', at:'YYYY-MM-DD'} — سيبها فاضية لو مفيش خبر متأكد */
 const UNI_LINKS = [
-  { t: 'جامعة المنصورة — الموقع الرسمي', u: 'https://www.mans.edu.eg/' },
-  { t: 'كلية العلوم — جامعة المنصورة', u: 'https://www.mans.edu.eg/faculty-of-science?view=category&id=234' }
+  { t: 'جامعة المنصورة الجديدة — الموقع الرسمي', u: 'https://www.nmu.edu.eg/' },
+  { t: 'كلية العلوم — جامعة المنصورة الجديدة', u: 'https://www.nmu.edu.eg/ar/faculties/6/%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85' }
 ];
 const UNI_NEWS = [];
 function newsBlock() {
@@ -1497,7 +1502,6 @@ function campBlock(cid) {
   pw.innerHTML = `<div class="ptop"><span>خلصتي ${arN(doneN)} من ${arN(total)} محاضرة</span><span>${arN(pct)}٪</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
   box.appendChild(pw);
 
-  if (!cur) { box.appendChild(el('div', 'note', 'من غير تاريخ، التطبيق شغال عادي. أول ما تحطي التاريخ هعملك خطة يوم بيوم.')); return box; }
   const left = dayDiff(todayISO(), cur);
   if (left < 0) { box.appendChild(el('div', 'note warn', 'تاريخ الامتحان عدّى. غيّريه لو لسه قدامك امتحان.')); return box; }
   const remaining = lecs.filter(L => !done[L.id]);
@@ -1527,76 +1531,25 @@ function renderTop(cid) {
   app.appendChild(el('div', 'muted small', 'اقرأيها في آخر ساعة قبل الامتحان.'));
   (c.lectures || []).forEach(L => {
     if (!L.top10) return;
-    app.appendChild(el('h3', '', `${L.n}. ${L.title}`));
+    app.appendChild(el('h3', '', `${L.n}. ${L.en || L.title}`));
+    if ((L.keywords || []).length) {
+      const kw = el('div', 'kwlist');
+      L.keywords.forEach(k => kw.appendChild(el('span', 'kwchip', `<b>${k.en}</b><i>${k.ar}</i>`)));
+      app.appendChild(kw);
+    }
     const ol = el('ol', 'steps');
     L.top10.forEach(t => ol.appendChild(el('li', '', t)));
     app.appendChild(ol);
   });
 }
 
-/* ============ essay guide ============ */
-function renderEssayIndex() {
-  setTop('الأسئلة المقالية', '#/'); setTabs('#/essay');
-  const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', 'إزاي تبني إجابة مقالية'));
-  app.appendChild(el('div', 'muted small', 'الامتحان فيه مقالي، ودي أهم حاجة تفرق في الدرجة.'));
-  app.appendChild(el('div', 'takeaway', ESSAY_INTRO));
-  app.appendChild(el('div', 'kicker', 'الخطوات الستة'));
-  const ol = el('ol', 'steps');
-  ESSAY_STEPS.forEach(s => ol.appendChild(el('li', '', `<b>${s[0]}</b><br>${s[1]}`)));
-  app.appendChild(ol);
-  app.appendChild(el('div', 'kicker', 'الدكتور بيدوّر على إيه'));
-  const ul = el('ul', 'points');
-  ESSAY_LOOKS.forEach(s => ul.appendChild(el('li', '', s)));
-  app.appendChild(ul);
-  app.appendChild(el('div', 'kicker', 'أخطاء تخسّرك درجات'));
-  const box = el('div', 'card');
-  ESSAY_MISTAKES.forEach(m => box.appendChild(el('p', '', '• ' + m)));
-  app.appendChild(box);
-  app.appendChild(el('div', 'kicker', 'كل الأسئلة المقالية المتوقعة'));
-  DB.courses.forEach(c => {
-    if (!c.ready) return;
-    (c.lectures || []).forEach(L => {
-      if (!L.essay || !L.essay.length) return;
-      app.appendChild(el('h3', '', `${c.ar} · محاضرة ${arN(L.n)}: ${L.title}`));
-      L.essay.forEach(E => app.appendChild(essayCard(E)));
-    });
-    (c.sections || []).forEach(S => {
-      if (!S.essay || !S.essay.length) return;
-      app.appendChild(el('h3', '', `${c.ar} · سكشن ${S.n}: ${S.title}`));
-      S.essay.forEach(E => app.appendChild(essayCard(E)));
-    });
-  });
-  app.appendChild(el('div', 'foot', 'النموذج تحفظيه، مش تقرأيه'));
-}
-
 /* ============ guide ============ */
 function renderGuide() {
   setTop(tr('guide'), '#/'); setTabs('#/guide');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', tr('guideTitle')));
-  const mbox = el('div', 'motiv');
-  mbox.id = 'motiv';
-  mbox.appendChild(el('div', 'kicker', 'لو حسيتي إنك تايهة'));
-  MOTIV.forEach(l => mbox.appendChild(el('div', 'mcard', l)));
-  app.appendChild(mbox);
-  const ol = el('ol', 'steps');
-  [
-    ['١. الخلاصة بالعربي', 'اقرأيها مرة بسرعة، بعدين مرة تانية وانتي ماسكة قلم. أي مصطلح إنجليزي متحفظيهوش من غير ما تفهمي معناه بالعربي.'],
-    ['٢. النقط الصفراء', 'دي اللي بتتسأل. كل نقطة اقدر تتحوّل لسؤال، فغطّي الكلام وحاولي تقوليها من دماغك.'],
-    ['٣. سبب ونتيجة', 'متحفظيش «بيحصل كذا» بس. اعرفي ليه، وده اللي بيفرق في سؤال المقالي.'],
-    ['٤. الأربع صيغ', 'اختاري من متعدد، صح وغلط، أكمل، مقالي — نفس المعلومة. لو عرفتيها في الأربعة، يبقى عرفتيها فعلًا.'],
-    ['٥. الأخطاء الشائعة', 'اقرأيها قبل ما تحلّي، لأنها بتوقّعك في نفس الغلطة.'],
-    ['٦. الكروت والامتحان', 'الكروت للمصطلحات في أي وقت فاضي، ووضع الامتحان قبل الامتحان بيوم.'],
-    ['٧. السكاشن', 'في العملي الأرقام هي الدرجات: تركيزات، أحجام، درجات حرارة، زمن، ×g. اتحفظيها بالأرقام.'],
-  ].forEach(s => ol.appendChild(el('li', '', `<b>${s[0]}</b><br>${s[1]}`)));
-  app.appendChild(ol);
-  app.appendChild(el('div', 'note', '<b>الملف شغال من غير نت.</b> اعمليله Add to Home Screen أو bookmark، وافتحيه من متصفح الموبايل.'));
-  app.appendChild(el('div', 'note warn', '<b>قاعدة مهمة:</b> كل الكلام هنا من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم نفسها. مفيش حاجة من برّه المحاضرات، فلو حصل خلاف بين الكلام ده والملزمة، الملزمة هي الأصل.'));
   app.appendChild(newsBlock());
   app.appendChild(el('div', 'note', '<b>تصميم التطبيق:</b> هاجر صالح — الفكرة والتصميم وترتيب المحتوى.'));
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
-  if (/to=motiv/.test(location.hash)) setTimeout(() => { const m = document.getElementById('motiv'); if (m) m.scrollIntoView({ block: 'start' }); }, 120);
 }
 
 /* ============ dictionary ============ */
@@ -1605,23 +1558,44 @@ function dictTerms() {
   DB.courses.forEach(c => (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => out.push({ en: k.en, ar: k.ar, c: c.ar, n: L.n }))));
   return out;
 }
+let DICT_C = null;
 function renderDict() {
   setTop('القاموس', '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('h1', '', 'القاموس'));
-  const all = dictTerms();
-  app.appendChild(el('div', 'muted small', `${arN(all.length)} مصطلح من محاضرات المواد · بحث فوري · شغال من غير نت`));
+  if (!DICT_C) {
+    app.appendChild(el('div', 'muted small', 'اختاري المادة الأول، وبعدين ابحثي في مصطلحاتها.'));
+    const g = el('div', 'grid');
+    DB.courses.forEach(c => {
+      const a = el('a', 'course-card');
+      a.href = '#/dict';
+      a.innerHTML = `<div class="dot" style="background:${c.color}">${c.badge}</div><div style="flex:1;min-width:0"><div class="t">${c.ar}</div><div class="s">${c.name}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+      a.onclick = (e) => { e.preventDefault(); DICT_C = c.id; route(); };
+      g.appendChild(a);
+    });
+    app.appendChild(g);
+    return;
+  }
+  const c = course(DICT_C);
+  const all = [];
+  (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => all.push({ en: k.en, ar: k.ar, n: L.n })));
+  const back = el('button', 'btn ghost', '‹ مادة تانية');
+  back.style.marginBottom = '10px';
+  back.onclick = () => { DICT_C = null; route(); };
+  app.appendChild(back);
+  app.appendChild(el('div', 'muted small', `${c.ar} · ${arN(all.length)} مصطلح · بحث فوري · شغال من غير نت`));
   const inp = document.createElement('input');
-  inp.className = 'sinput'; inp.placeholder = 'اكتبي كلمة عربي أو إنجليزي…'; inp.style.margin = '12px 0';
+  inp.className = 'sinput'; inp.placeholder = 'اكتبي كلمة عربي أو إنجليزي…'; inp.style.margin = '12px 0'; inp.dir = 'auto';
   app.appendChild(inp);
   const res = el('div', 'dictlist');
   app.appendChild(res);
   const draw = () => {
-    const q = inp.value.trim().toLowerCase();
-    const rows = (q ? all.filter(x => (x.en + ' ' + x.ar).toLowerCase().includes(q)) : all).slice(0, 300);
-    res.innerHTML = rows.length ? rows.map(x => `<div class="drow"><div class="den">${x.en}</div><div class="dar">${x.ar}</div><div class="dmeta">${x.c} · محاضرة ${arN(x.n)}</div></div>`).join('') : '<div class="empty">مفيش مصطلح بالكلمة دي في المحاضرات.</div>';
+    const q = norm(inp.value.trim());
+    const rows = (q ? all.filter(x => norm(x.en + ' ' + x.ar).includes(q)) : all).slice(0, 300);
+    res.innerHTML = rows.length ? rows.map(x => `<div class="drow"><div class="den">${x.en}</div><div class="dar">${x.ar}</div><div class="dmeta">${c.ar} · محاضرة ${arN(x.n)}</div></div>`).join('') : '<div class="empty">مفيش مصطلح بالكلمة دي في مادة ' + c.ar + '.</div>';
   };
   inp.oninput = draw; draw();
+  setTimeout(() => inp.focus(), 60);
 }
 
 /* ============ mistakes ============ */
