@@ -2125,7 +2125,7 @@ function videoBlock(key) {
     <div class="vid-frame" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center">
       <button class="btn" style="padding:10px 18px">${LANG === 'en' ? 'Load video' : 'شغّلي الفيديو'}</button></div>`;
   const _note = (window.SECVNOTE || {})[key];
-  if (_note) box.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;font-size:12px;color:#6b7893;line-height:1.5">${_note}</div>`);
+  if (_note && LANG !== 'en') box.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;font-size:12px;color:#6b7893;line-height:1.5">${_note}</div>`);
   const fr = $('.vid-frame', box);
   $('button', fr).onclick = () => {
     const _vid = String(id).split('&')[0].split('?')[0];
@@ -2731,7 +2731,7 @@ function renderSection(cid, sid) {
       } else {
         body = '<div class="ans-p">' + iso(q.answer || q.aAr || '') + '</div>';
       }
-      if (q.noteAr) body += '<div class="ans-note">' + iso(q.noteAr) + '</div>';
+      if (q.noteAr && LANG !== 'en') body += '<div class="ans-note">' + iso(q.noteAr) + '</div>';
       d.innerHTML = '<summary><span class="qnum2">' + (k + 1) + '</span><span class="qq">' + iso(L2(q.qAr, q.qEn)) + '</span><span class="arrow">▼</span></summary><div class="qa-body">' + body + '</div>';
       box.appendChild(d);
     });
