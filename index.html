@@ -1125,10 +1125,14 @@ function renderSection(cid, sid) {
 let EXAM = null;
 function buildBank(cid, kind) {
   const c = course(cid);
-  let qs = [];
-  const src = kind === 'mid' ? (c.midterm || []) : (c.finalBank || []);
-  src.forEach(x => qs.push(x));
-  return qs;
+  const explicit = kind === 'mid' ? (c.midterm || []) : (c.finalBank || []);
+  if (explicit.length) return explicit.slice();
+  const pool = [];
+  (c.lectures || []).forEach(L => (L.mcq || []).forEach(q => pool.push({ q: q.q, opts: q.opts, ans: q.ans, why: q.why, lec: L.n })));
+  const out = [];
+  const step = Math.max(1, Math.ceil(pool.length / 25));
+  for (let i = 0; i < pool.length && out.length < 25; i += step) out.push(pool[i]);
+  return out;
 }
 function renderExam(cid, kind) {
   const c = course(cid);
