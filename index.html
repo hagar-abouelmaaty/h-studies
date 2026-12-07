@@ -603,7 +603,7 @@ function motivOfDay(){
 
 /* ============ language (chrome only) ============ */
 let LANG = LS.get('lang', 'ar');
-const T = {
+const TXT = {
   home:['الرئيسية','Home'], essay:['المقالي','Essays'], guide:['الدليل','Guide'],
   lec:['المحاضرات','Lectures'], sec:['السكاشن','Sections'], exam:['امتحان','Exam'],
   cards:['كروت','Cards'], plan:['خطة المراجعة','Study plan'], top:['أهم ١٠','Top 10'],
@@ -613,7 +613,7 @@ const T = {
   guideTitle:['إزاي تذاكري من التطبيق','How to study with the app'],
   essayTitle:['المقالي','Essays'], searchTitle:['بحث','Search'], done:['تم','Done'], openTxt:['فتح','Open']
 };
-function t(k){ const v = T[k]; return v ? v[LANG === 'en' ? 1 : 0] : k; }
+function tr(k){ const v = TXT[k]; return v ? v[LANG === 'en' ? 1 : 0] : k; }
 function setLang(l){ LANG = l; LS.set('lang', l); route(); }
 const isDone = id => !!done[id];
 function toggleDone(id) { done[id] = !done[id]; LS.set('done', done); route(); }
@@ -772,9 +772,9 @@ function renderSearch() {
 
 /* ============ settings ============ */
 function renderSettings() {
-  setTop(t('settings'), '#/'); setTabs('');
+  setTop(tr('settings'), '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', t('settings')));
+  app.appendChild(el('h1', '', tr('settings')));
 
   const th = el('div', 'row');
   th.innerHTML = `<div style="flex:1"><div class="rl">الوضع الليلي</div><div class="rd">خلفية غامقة مريحة للعين بالليل</div></div><button class="sw ${LS.get('theme', 'light') === 'dark' ? 'on' : ''}" aria-label="الوضع الليلي"></button>`;
@@ -835,7 +835,7 @@ window.addEventListener('hashchange', route);
 /* ============ chrome ============ */
 function setTop(title, backHash) {
   const t = $('#topbar'); t.innerHTML = '';
-  if (backHash) { const b = el('a', 'back', t('back')); b.href = backHash; t.appendChild(b); }
+  if (backHash) { const b = el('a', 'back', tr('back')); b.href = backHash; t.appendChild(b); }
   t.appendChild(el('div', 'top-title', title || ''));
   const srch = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'); srch.href = '#/search';
   const gear = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'); gear.href = '#/settings';
@@ -844,7 +844,7 @@ function setTop(title, backHash) {
   t.appendChild(lang); t.appendChild(srch); t.appendChild(gear);
 }
 function setTabs(active) {
-  const tabs = [['#/', t('home')], ['#/essay', t('essay')], ['#/guide', t('guide')]];
+  const tabs = [['#/', tr('home')], ['#/essay', tr('essay')], ['#/guide', tr('guide')]];
   $('#tabbar').innerHTML = tabs.map(([h, n]) => `<a href="${h}" class="${active === h ? 'on' : ''}"><span class="i">${h === active ? '●' : '○'}</span>${n}</a>`).join('');
 }
 function jump(list) {
@@ -908,9 +908,9 @@ function renderHome() {
 /* ============ course shell (side tabs) ============ */
 function courseNav(cid, active) {
   const c = course(cid);
-  const defs = [['lec', t('lec'), ICONS.lec]];
-  if ((c.sections || []).length) defs.push(['sec', t('sec'), ICONS.sec]);
-  defs.push(['exam', t('exam'), ICONS.exam], ['cards', t('cards'), ICONS.cards], ['plan', t('plan'), ICONS.plan], ['top', t('top'), ICONS.top]);
+  const defs = [['lec', tr('lec'), ICONS.lec]];
+  if ((c.sections || []).length) defs.push(['sec', tr('sec'), ICONS.sec]);
+  defs.push(['exam', tr('exam'), ICONS.exam], ['cards', tr('cards'), ICONS.cards], ['plan', tr('plan'), ICONS.plan], ['top', tr('top'), ICONS.top]);
   const nav = el('nav', 'sidetabs');
   defs.forEach(([k, l, ic]) => {
     const a = el('a', 'stab' + (active === k ? ' on' : ''));
@@ -1277,7 +1277,7 @@ function buildBank(cid, kind) {
 }
 function renderExam(cid, kind) {
   const c = course(cid);
-  const app = courseShell(cid, 'exam', kind === 'mid' ? t('midBank') : t('examMode'), `#/c/${cid}`);
+  const app = courseShell(cid, 'exam', kind === 'mid' ? tr('midBank') : tr('examMode'), `#/c/${cid}`);
   if (!EXAM || EXAM.cid !== cid || EXAM.kind !== kind || EXAM.finished) {
     const bank = buildBank(cid, kind);
     if (!bank.length) { app.appendChild(el('div', 'empty', 'البنك لسه بيتجهز')); return; }
@@ -1331,7 +1331,7 @@ function renderExam(cid, kind) {
 let CARD = null;
 function renderCards(cid) {
   const c = course(cid);
-  const app = courseShell(cid, 'cards', t('cardsTitle'), `#/c/${cid}`);
+  const app = courseShell(cid, 'cards', tr('cardsTitle'), `#/c/${cid}`);
   const deck = [];
   (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => deck.push({ ...k, lec: L.n })));
   (c.sections || []).forEach(S => (S.keywords || []).forEach(k => deck.push({ ...k, lec: 'س' + S.n })));
@@ -1354,7 +1354,7 @@ function renderCards(cid) {
 /* ============ review plan ============ */
 function renderPlan(cid) {
   const c = course(cid);
-  const app = courseShell(cid, 'plan', t('planTitle'), `#/c/${cid}`);
+  const app = courseShell(cid, 'plan', tr('planTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'خطة المراجعة — ٣ مرات'));
   app.appendChild(campBlock(cid));
   app.appendChild(el('div', 'note', 'كل محاضرة بترجع لها ٣ مرات: أول مرة بعد القراءة، تاني مرة بعد ٣ أيام، تالت مرة قبل الامتحان. علّمي كل مرة تخلصيها.'));
@@ -1456,7 +1456,7 @@ function campBlock(cid) {
 /* ============ top 10 sheet ============ */
 function renderTop(cid) {
   const c = course(cid);
-  const app = courseShell(cid, 'top', t('topTitle'), `#/c/${cid}`);
+  const app = courseShell(cid, 'top', tr('topTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'ورقة أهم ١٠ نقط قبل الامتحان'));
   app.appendChild(el('div', 'muted small', 'اقرأيها في آخر ساعة قبل الامتحان.'));
   (c.lectures || []).forEach(L => {
@@ -1506,9 +1506,9 @@ function renderEssayIndex() {
 
 /* ============ guide ============ */
 function renderGuide() {
-  setTop(t('guide'), '#/'); setTabs('#/guide');
+  setTop(tr('guide'), '#/'); setTabs('#/guide');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', t('guideTitle')));
+  app.appendChild(el('h1', '', tr('guideTitle')));
   const mbox = el('div', 'motiv');
   mbox.id = 'motiv';
   mbox.appendChild(el('div', 'kicker', 'لو حسيتي إنك تايهة'));
