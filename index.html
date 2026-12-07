@@ -483,9 +483,11 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 #app p,#app li,#app .qsum-q,#app .qsum-a,#app .kwe,#app .kwa,#app .pt-q,#app .pt-a,#app .pt-ar,#app .pt-ar b,#app .c-ar,#app .c-what,#app .memline{overflow-wrap:anywhere;word-break:break-word}
 #app td,#app th{overflow-wrap:break-word;word-break:normal}
 .kw .kwe,.kw .kwa{overflow-wrap:break-word;word-break:normal;hyphens:none}
-@media (max-width:560px){
-  table.cmp{font-size:11.5px}
-  table.cmp th,table.cmp td{padding:5px 5px;line-height:1.4}
+@media (max-width:600px){
+  table.cmp{font-size:10.5px;width:100%;min-width:0;table-layout:auto}
+  table.cmp th,table.cmp td{padding:4px 4px;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;hyphens:auto}
+  .scroll{max-width:100%;overflow-x:auto}
+  .cmp-t{font-size:11.5px;margin:10px 0 3px}
   .kw .kwc{grid-template-columns:1fr;row-gap:4px}
   .kw .kwe{max-width:100%}
   .sidetabs{flex:0 0 60px;gap:5px;padding:2px 0 12px}
@@ -1307,17 +1309,15 @@ function cellHTML(v) {
 
 function cmpBlock(C) {
   const box = el('div', '');
-  const meta = { ar: ['rtl', 'right', C.titleAr || (C.ar && C.ar.title) || ''], en: ['ltr', 'left', C.titleEn || (C.en && C.en.title) || ''] };
-  const has = k => !!(C[k] && C[k].headers && C[k].headers.length);
-  const first = LANG === 'en' ? 'en' : 'ar', second = first === 'en' ? 'ar' : 'en';
-  const key = has(first) ? first : (has(second) ? second : null);
-  if (!key) return box;
-  const d = C[key], dir = meta[key][0], align = meta[key][1], title = meta[key][2];
-  if (title) { const t = el('div', 'cmp-t', title); t.style.textAlign = align; box.appendChild(t); }
-  const sc = el('div', 'scroll');
-  sc.innerHTML = `<table class="cmp" dir="${dir}"><thead><tr>${d.headers.map(h => `<th>${normTxt(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(c => `<td>${normTxt(c)}</td>`).join('')}</tr></tbody>`).join('')}</tbody></table>`;
-  sc.style.textAlign = align;
-  box.appendChild(sc);
+  const parts = [['ar', 'rtl', 'right', C.titleAr || (C.ar && C.ar.title) || ''], ['en', 'ltr', 'left', C.titleEn || (C.en && C.en.title) || '']];
+  parts.forEach(([key, dir, align, title]) => {
+    const d = C[key]; if (!d || !d.headers || !d.headers.length) return;
+    if (title) { const t = el('div', 'cmp-t', title); t.style.textAlign = align; box.appendChild(t); }
+    const sc = el('div', 'scroll'); if (box.children.length > 1) sc.style.marginTop = '10px';
+    sc.innerHTML = `<table class="cmp" dir="${dir}"><thead><tr>${d.headers.map(h => `<th>${normTxt(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(c => `<td>${normTxt(c)}</td>`).join('')}</tr></tbody>`).join('')}</tbody></table>`;
+    sc.style.textAlign = align;
+    box.appendChild(sc);
+  });
   return box;
 }
 function compareTable(C) {
