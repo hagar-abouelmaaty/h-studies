@@ -462,6 +462,22 @@ html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
 .motiv{margin:14px 0 22px;scroll-margin-top:64px}
 .mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
 html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+/* today plan + dictionary + mistakes */
+.today{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.tk{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.3px;margin-bottom:8px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;margin-bottom:6px;min-height:46px}
+.trow .tm{flex:0 0 auto;color:var(--accent);font-size:12.5px}
+.ttot{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.dictlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.drow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.drow .den{direction:ltr;text-align:left;font-weight:800;font-size:15px;color:#12306e;font-family:Georgia,serif}
+.drow .dar{font-size:14px;margin-top:2px;line-height:1.6}
+.drow .dmeta{font-size:11.5px;color:var(--muted);margin-top:4px}
+.wrow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.wq{font-size:14px;font-weight:700;line-height:1.6}
+.wmeta{font-size:11.5px;color:var(--muted);margin-top:4px}
+html[data-theme="dark"] .today,html[data-theme="dark"] .drow,html[data-theme="dark"] .wrow{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .trow{background:var(--bg);border-color:var(--line)}
 /* university news */
 .uni{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:18px 0}
 .unilinks{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
@@ -817,6 +833,8 @@ function route() {
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
+  if (p[0] === 'dict') return renderDict();
+  if (p[0] === 'mistakes') return renderMistakes();
   if (p[0] === 'c' && p[1]) {
     const cid = p[1], k = p[2] || '';
     if (/^l\d+$/.test(k)) return renderLecture(cid, k);
@@ -839,6 +857,9 @@ function setTop(title, backHash) {
   t.appendChild(el('div', 'top-title', title || ''));
   const srch = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'); srch.href = '#/search';
   const gear = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'); gear.href = '#/settings';
+  const dict = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M9 7h7M9 11h7"/></svg>');
+  dict.href = '#/dict'; dict.setAttribute('aria-label', 'dictionary');
+  t.appendChild(dict);
   const lang = el('button', 'iconbtn lang', LANG === 'en' ? 'ع' : 'EN');
   lang.setAttribute('aria-label', 'language'); lang.onclick = () => setLang(LANG === 'en' ? 'ar' : 'en');
   t.appendChild(lang); t.appendChild(srch); t.appendChild(gear);
@@ -854,6 +875,26 @@ function jump(list) {
 }
 function sec_head(id, text) { const d = el('div', 'kicker', text); d.id = id; d.style.scrollMarginTop = '70px'; return d; }
 
+/* ============ today plan ============ */
+function todayPlan() {
+  const ready = DB.courses.filter(c => c.ready);
+  let best = null;
+  ready.forEach(c => { const d = examDate(c.id); if (!d) return; const left = dayDiff(todayISO(), d); if (left < 0) return; if (!best || left < best.left) best = { c, left }; });
+  const c = best ? best.c : ready[0];
+  const items = [];
+  const next = (c.lectures || []).find(L => !done[L.id]);
+  if (next) items.push({ t: `محاضرة ${arN(next.n)}: ${next.title}`, m: 25, h: `#/c/${c.id}/${next.id}` });
+  const due = wrongDue().length;
+  if (due) items.push({ t: `راجعي ${arN(due)} سؤال غلط`, m: Math.min(20, 5 * due), h: '#/mistakes' });
+  if (!items.length) items.push({ t: 'كمّلي محاضرة أو اعملي امتحان سريع', m: 15, h: `#/c/${c.id}` });
+  const mins = items.reduce((a, b) => a + b.m, 0);
+  const box = el('div', 'today');
+  box.innerHTML = `<div class="tk">خطة النهاردة${best ? ' · فاضل ' + arN(best.left) + ' يوم للامتحان' : ''}</div>` +
+    items.map(i => `<a class="trow" href="${i.h}"><span>${i.t}</span><span class="tm">${arN(i.m)} د</span></a>`).join('') +
+    `<div class="ttot">المجموع ${arN(mins)} دقيقة</div>`;
+  return box;
+}
+
 /* ============ home ============ */
 function renderHome() {
   setTop('H', null); setTabs('#/');
@@ -866,6 +907,7 @@ function renderHome() {
   const mday = el('div', 'motivday');
   mday.innerHTML = `<div class="mdk">لحظة قبل ما تبدئي</div><div class="mdt">${motivOfDay()}</div>`;
   app.appendChild(mday);
+  app.appendChild(todayPlan());
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
   const ml = el('a', 'motivlink', '<span>لو حسيتي إنك تايهة</span><span style="opacity:.6">‹</span>');
@@ -894,6 +936,8 @@ function renderHome() {
    ['#/c/mol/mid', 'mid', 'بنك الميدتيرم', 'أسئلة الميدتيرم محلولة'],
    ['#/c/mol/cards', 'cards', 'كروت المصطلحات', 'اقلب الكارت واختبر نفسك'],
    ['#/c/mol/plan', 'plan', 'خطة المراجعة', 'كل محاضرة ٣ مرات'],
+   ['#/mistakes', 'exam', 'أخطائي', 'الأسئلة اللي غلطتي فيها'],
+   ['#/dict', 'cards', 'القاموس', 'كل المصطلحات عربي وإنجليزي'],
    ['#/c/mol/top', 'top', 'أهم ١٠ نقط', 'ورقة قبل الامتحان']].forEach(([h, i, t, s]) => {
     const a = el('a', 'course-card'); a.href = h;
     a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
@@ -1316,6 +1360,7 @@ function renderExam(cid, kind) {
   app.appendChild(el('div', 'note', pct >= 80 ? 'ممتاز. راجعي بس اللي غلطتي فيه.' : pct >= 60 ? 'كويس، بس فيه نقط محتاجة مراجعة. شوفي تحت.' : 'محتاجة ترجعي للخلاصة والنقط الصفراء تاني، بعدين أعيدي الامتحان.'));
   EXAM.qs.forEach((q, k) => {
     const ok = EXAM.ans[k] === q.ans;
+    if (ok) wrongRight(EXAM.cid, q); else wrongRecord(EXAM.cid, q);
     const box = el('div', 'mcq' + (ok ? '' : ' bad'));
     box.innerHTML = `<div class="stem">${k + 1}. ${q.q}</div>
       <ul class="opts">${q.opts.map((o, j) => `<li class="${j === q.ans ? 'ok' : (EXAM.ans[k] === j ? 'no' : '')}">${String.fromCharCode(65 + j)}. ${o}</li>`).join('')}</ul>
@@ -1377,6 +1422,27 @@ function renderPlan(cid) {
   app.appendChild(el('div', 'foot', `خلصتي ${d} من ${n}`));
 }
 
+
+/* ============ mistakes store ============ */
+const DAY = 86400000;
+function wkey(cid, q) { return cid + '|' + String(q.q).slice(0, 70); }
+function wrongAll() { return LS.get('wrong', {}); }
+function wrongSave(m) { LS.set('wrong', m); }
+function wrongRecord(cid, q) {
+  const m = wrongAll(), k = wkey(cid, q), now = Date.now();
+  m[k] = { q: q.q, opts: q.opts, ans: q.ans, why: q.why || '', cid, lec: q.lec || 0, streak: 0, due: now + DAY, t: now };
+  wrongSave(m);
+}
+function wrongRight(cid, q) {
+  const m = wrongAll(), k = wkey(cid, q);
+  if (!m[k]) return;
+  m[k].streak = (m[k].streak || 0) + 1;
+  if (m[k].streak >= 2) delete m[k];
+  else m[k].due = Date.now() + (m[k].streak === 1 ? 3 * DAY : 7 * DAY);
+  wrongSave(m);
+}
+function wrongDue() { const m = wrongAll(), now = Date.now(); return Object.keys(m).filter(k => (m[k].due || 0) <= now).map(k => m[k]); }
+function wrongCount() { return Object.keys(wrongAll()).length; }
 
 /* ============ university news ============ */
 /* ضيف خبر جديد هنا: {t:'العنوان', d:'التفاصيل', at:'YYYY-MM-DD'} — سيبها فاضية لو مفيش خبر متأكد */
@@ -1531,6 +1597,84 @@ function renderGuide() {
   app.appendChild(el('div', 'note', '<b>تصميم التطبيق:</b> هاجر صالح — الفكرة والتصميم وترتيب المحتوى.'));
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
   if (/to=motiv/.test(location.hash)) setTimeout(() => { const m = document.getElementById('motiv'); if (m) m.scrollIntoView({ block: 'start' }); }, 120);
+}
+
+/* ============ dictionary ============ */
+function dictTerms() {
+  const out = [];
+  DB.courses.forEach(c => (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => out.push({ en: k.en, ar: k.ar, c: c.ar, n: L.n }))));
+  return out;
+}
+function renderDict() {
+  setTop('القاموس', '#/'); setTabs('');
+  const app = $('#app'); app.innerHTML = '';
+  app.appendChild(el('h1', '', 'القاموس'));
+  const all = dictTerms();
+  app.appendChild(el('div', 'muted small', `${arN(all.length)} مصطلح من محاضرات المواد · بحث فوري · شغال من غير نت`));
+  const inp = document.createElement('input');
+  inp.className = 'sinput'; inp.placeholder = 'اكتبي كلمة عربي أو إنجليزي…'; inp.style.margin = '12px 0';
+  app.appendChild(inp);
+  const res = el('div', 'dictlist');
+  app.appendChild(res);
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase();
+    const rows = (q ? all.filter(x => (x.en + ' ' + x.ar).toLowerCase().includes(q)) : all).slice(0, 300);
+    res.innerHTML = rows.length ? rows.map(x => `<div class="drow"><div class="den">${x.en}</div><div class="dar">${x.ar}</div><div class="dmeta">${x.c} · محاضرة ${arN(x.n)}</div></div>`).join('') : '<div class="empty">مفيش مصطلح بالكلمة دي في المحاضرات.</div>';
+  };
+  inp.oninput = draw; draw();
+}
+
+/* ============ mistakes ============ */
+let REV = null;
+function renderMistakes() {
+  setTop('أخطائي', '#/'); setTabs('');
+  const app = $('#app'); app.innerHTML = '';
+  const m = wrongAll(), keys = Object.keys(m);
+  app.appendChild(el('h1', '', 'أخطائي'));
+  app.appendChild(el('div', 'muted small', `${arN(keys.length)} سؤال مسجّل · بيتعادوا بعد يوم، وبعد ٣ أيام، وبعد أسبوع — وبيتشالوا لما تجاوبيه صح مرتين ورا بعض`));
+  if (!keys.length) { app.appendChild(el('div', 'empty', 'لسه مفيش أخطاء مسجّلة. اعملي امتحان وأي سؤال تغلطي فيه هيتسجل هنا لوحده.')); return; }
+  const due = wrongDue();
+  if (REV) return renderReview(app, REV);
+  const btn = el('button', 'btn', due.length ? `اختبريني فيهم (${arN(due.length)} مستحقين)` : 'مفيش حاجة مستحقة دلوقتي — اختبريني في الكل');
+  btn.style.width = '100%'; btn.style.margin = '10px 0 14px';
+  btn.onclick = () => { REV = { qs: (due.length ? due : keys.map(k => m[k])).slice(0, 20), i: 0, ans: {} }; route(); };
+  app.appendChild(btn);
+  keys.forEach(k => {
+    const x = m[k];
+    const d = new Date(x.due || 0);
+    const dstr = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    const row = el('div', 'wrow');
+    row.innerHTML = `<div class="wq">${x.q}</div><div class="wmeta">مراجعة: ${dstr} · صح ${arN(x.streak || 0)} من ٢ · ${course(x.cid) ? course(x.cid).ar : ''}</div>`;
+    app.appendChild(row);
+  });
+}
+function renderReview(app, R) {
+  if (R.i >= R.qs.length) {
+    app.appendChild(el('div', 'note', 'خلصتي المراجعة. اللي جاوبتيه صح مرتين ورا بعض اتشال من القايمة.'));
+    const b = el('button', 'btn', 'تمام');
+    b.onclick = () => { REV = null; route(); };
+    app.appendChild(b);
+    return;
+  }
+  const q = R.qs[R.i];
+  app.appendChild(el('div', 'muted small', `سؤال ${arN(R.i + 1)} من ${arN(R.qs.length)}`));
+  const box = el('div', 'mcq');
+  box.innerHTML = `<div class="stem">${q.q}</div><ul class="opts">${q.opts.map((o, j) => `<li data-j="${j}" style="cursor:pointer">${String.fromCharCode(65 + j)}. ${o}</li>`).join('')}</ul><div class="why" style="display:none"></div>`;
+  const why = box.querySelector('.why');
+  box.querySelectorAll('li[data-j]').forEach(li => li.onclick = () => {
+    if (box.dataset.done) return;
+    box.dataset.done = '1';
+    const j = Number(li.dataset.j), ok = j === q.ans;
+    box.querySelectorAll('li[data-j]').forEach(x => x.classList.add(Number(x.dataset.j) === q.ans ? 'ok' : (x === li ? 'no' : '')));
+    why.style.display = 'block';
+    why.innerHTML = (ok ? '✓ صح — اتحسبت لك' : '✗ غلط — الصح: ' + String.fromCharCode(65 + q.ans)) + (q.why ? '. ' + q.why : '');
+    if (ok) wrongRight(q.cid, q); else wrongRecord(q.cid, q);
+    const nb = el('button', 'btn', 'اللي بعده');
+    nb.style.width = '100%'; nb.style.marginTop = '10px';
+    nb.onclick = () => { R.i++; route(); };
+    box.appendChild(nb);
+  });
+  app.appendChild(box);
 }
 
 /* ============ boot ============ */
