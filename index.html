@@ -2414,7 +2414,6 @@ function renderLecture(cid, lid) {
   const app = $('#app'); app.innerHTML = '';
   const A = el('div', 'cmain');
   app.appendChild(A);
-  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${L.n}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
   A.appendChild(audioBlock(cid + '-l' + L.n));
 
@@ -2706,18 +2705,22 @@ function renderSection(cid, sid) {
   const arr = c.sections || [], i = arr.indexOf(S), nNum = S.n || i + 1;
   setTop(LANG === 'en' ? 'Section ' + nNum : `سكشن ${nNum}`, `#/c/${cid}/sec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('سكشن')} ${nNum}`));
+  const _ownEn = (window.SECMD || {})[cid + '-s' + nNum];
+  const _ownAr = (window.SECMD_AR || {})[cid + '-s' + nNum];
+  const _hasOwnTitle = !!(_ownEn || _ownAr);
   (function () {
-    const tAr = S.titleAr || '', tEn = S.titleEn || '';
-    const h = el('h1', 'sec-h1');
     const en = LANG === 'en';
-    h.innerHTML = '<div class="' + (en ? 'sh-en" dir="ltr' : 'sh-ar') + '">' + L2(tAr, tEn) + '</div>';
-    app.appendChild(h);
-    const _les = (window.LESSONMAP || {})[cid + '-s' + nNum];
-    if (_les) {
-      const ln = el('div', 'muted small');
-      ln.textContent = en ? ("Doctor's lesson: " + _les) : ("درس الدكتورة: " + _les);
-      app.appendChild(ln);
+    if (!_hasOwnTitle) {
+      const tAr = S.titleAr || '', tEn = S.titleEn || '';
+      const h = el('h1', 'sec-h1');
+      h.innerHTML = '<div class="' + (en ? 'sh-en" dir="ltr' : 'sh-ar') + '">' + L2(tAr, tEn) + '</div>';
+      app.appendChild(h);
+      const _les = (window.LESSONMAP || {})[cid + '-s' + nNum];
+      if (_les) {
+        const ln = el('div', 'muted small');
+        ln.textContent = en ? ("Doctor's lesson: " + _les) : ("درس الدكتورة: " + _les);
+        app.appendChild(ln);
+      }
     }
   })();
   app.appendChild(audioBlock(cid + '-s' + nNum, 'اسمعي شرح السكشن'));
