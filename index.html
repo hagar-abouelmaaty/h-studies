@@ -452,6 +452,10 @@ html[data-theme="dark"] .pdflink{background:var(--card);border-color:var(--line)
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vidlink .vsrc{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);padding:4px 7px;border-radius:8px;font-family:Inter,system-ui,sans-serif}
 html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line);color:var(--ink)}
+.c-lbl{display:block;text-align:left;font-size:11.5px;font-weight:800;color:#6b46e5;letter-spacing:.2px;margin:9px 0 3px;font-family:Inter,system-ui,sans-serif}
+.c-lbl.res{color:#0f9d58}
+.c-ar,.ans-ar,.pt-ar,.qsum-a,.epts li .ear,table.cmp td .c-ar,.c-ar div{unicode-bidi:isolate;text-align:right;word-break:normal;overflow-wrap:break-word;hyphens:none;line-height:1.75}
+.cause{word-break:normal;overflow-wrap:break-word;hyphens:none}
 /* side tabs (course) */
 .cwrap{display:flex;gap:10px;align-items:flex-start}
 .sidetabs{position:sticky;top:56px;flex:0 0 76px;display:flex;flex-direction:column;gap:6px;padding:4px 0 18px}
@@ -976,9 +980,30 @@ function applyDir(root) {
     own = own.trim();
     if (!own) return;
     const ar = AR_RE.test(own), la = LA_RE.test(own);
-    if (ar && la) { el.setAttribute('dir', 'auto'); el.style.textAlign = 'start'; }
-    else if (ar) { el.setAttribute('dir', 'rtl'); el.style.textAlign = 'right'; }
+    if (ar && la) { el.setAttribute('dir', 'auto'); el.style.textAlign = 'start'; el.style.unicodeBidi = 'isolate'; wrapLatin(el); }
+    else if (ar) { el.setAttribute('dir', 'rtl'); el.style.textAlign = 'right'; el.style.unicodeBidi = 'isolate'; wrapLatin(el); }
     else if (la) { el.setAttribute('dir', 'ltr'); el.style.textAlign = 'left'; }
+  });
+}
+const LATIN_RE = /([A-Za-z][A-Za-z0-9'’\u2032\u2033\-\u2013]*|[0-9]+(?:['’\u2032\u2033\-][A-Za-z0-9]+)*)/;
+function wrapLatin(el) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach(function (n) {
+    if (n.parentNode && n.parentNode.nodeName === 'BDI') return;
+    const t = n.nodeValue;
+    if (!/[A-Za-z]/.test(t)) return;
+    const parts = t.split(LATIN_RE);
+    if (parts.length < 2) return;
+    const frag = document.createDocumentFragment();
+    parts.forEach(function (p) {
+      if (!p) return;
+      if (LATIN_RE.test(p) && p === p.match(LATIN_RE)[0]) {
+        const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = p; frag.appendChild(b);
+      } else { frag.appendChild(document.createTextNode(p)); }
+    });
+    n.parentNode.replaceChild(frag, n);
   });
 }
 let _dirTimer = null;
@@ -1138,7 +1163,6 @@ function renderCourse(cid, tab) {
     app.appendChild(a);
   });
   if (!list.length) app.appendChild(el('div', 'empty', 'السكاشن هتتضاف بعد ما المحاضرات تخلص'));
-  else if (!(c.sections || []).length && tab !== 'sec') app.appendChild(el('div', 'note', 'النسخة دي للمحاضرات. السكاشن هتتضاف بعد كده.'));
 }
 
 /* ============ audio ============ */
@@ -1173,7 +1197,7 @@ function mcqCard(x, k) {
 function qaCard(q, k) {
   const d = el('details', 'qa');
   d.innerHTML = `<summary><span class="qnum2">${k + 1}</span><span class="qq" dir="ltr">${q.q}</span><span class="arrow">▼</span></summary>
-    <div class="qa-body"><div class="ans-en">${q.a}</div>${q.ar ? `<div class="ans-ar"><b>${T('بالعربي:')}</b> ${q.ar}</div>` : ''}</div>`;
+    <div class="qa-body"><div class="ans-en">${q.a}</div>${q.ar ? `<div class="ans-ar">${q.ar}</div>` : ''}</div>`;
   return d;
 }
 function escRe(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -1199,7 +1223,7 @@ function essayCard(E) {
       `<li><b class="ekw">${p.k || ''}</b>${p.en ? ` ${p.en}` : ''}${p.ar ? `<div class="ear">${p.ar}</div>` : ''}</li>`).join('') + `</ol>`;
   } else {
     h += `${E.plan && E.plan.length ? `<ol class="epts">${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
-    <div class="model"><div class="lbl">${E.modelAr ? T('بالعربي: ') + E.modelAr : T('نموذج الإجابة')}</div>
+    <div class="model">${E.modelAr ? `<div class="c-ar">${E.modelAr}</div>` : ''}
       <div class="en">${E.modelEn || ''}</div></div>`;
   }
   box.innerHTML = h;
@@ -1310,7 +1334,7 @@ function renderLecture(cid, lid) {
       if (p.q) {
         d.innerHTML = `<div class="pt-q"><span class="ptnum">${k + 1}</span><span dir="ltr">${p.q}</span></div>
           <div class="pt-a" dir="ltr">${p.a}</div>
-          <div class="pt-ar"><b>${T('بالعربي:')}</b> ${p.ar || p.t}</div>`;
+          <div class="pt-ar">${p.ar || p.t}</div>`;
       } else {
         d.innerHTML = `<div class="pt-ar"><b>${p.t}</b></div>${p.how ? `<div class="how">${p.how}</div>` : ''}`;
       }
@@ -1323,8 +1347,8 @@ function renderLecture(cid, lid) {
     L.cause.forEach(x => {
       const d = el('div', 'cause');
       d.innerHTML = `<div class="c-what">${x.what}</div>
-        <div class="c-row"><span class="c-lbl">${T('ليه؟')}</span>${x.why}</div>
-        <div class="c-row"><span class="c-lbl res">${T('يعني إيه؟')}</span>${x.result}</div>`;
+        <div class="c-lbl">${T('ليه؟')}</div><div class="c-ar">${x.why}</div>
+        <div class="c-lbl res">${T('يعني إيه؟')}</div><div class="c-ar">${x.result}</div>`;
       app.appendChild(d);
     });
   }
@@ -1441,7 +1465,7 @@ function renderSection(cid, sid) {
   }
   if (S.cause && S.cause.length) {
     app.appendChild(el('div', 'kicker', 'سبب ونتيجة'));
-    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-row"><span class="c-lbl">${T('ليه؟')}</span>${x.why}</div><div class="c-row"><span class="c-lbl res">${T('يعني إيه؟')}</span>${x.result}</div>`; app.appendChild(d); });
+    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-lbl">${T('ليه؟')}</div><div class="c-ar">${x.why}</div><div class="c-lbl res">${T('يعني إيه؟')}</div><div class="c-ar">${x.result}</div>`; app.appendChild(d); });
   }
   if (S.mistakes && S.mistakes.length) {
     app.appendChild(el('div', 'kicker', 'أخطاء شائعة'));
