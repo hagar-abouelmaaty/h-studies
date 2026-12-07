@@ -1783,7 +1783,6 @@ function route0() {
   CUR = location.hash || '#/';
   if (!p.length) return renderHome();
   if (p[0] === 'solved') return renderSolved();
-  if (p[0] === 'plan') return renderPlanHome();
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
@@ -1992,9 +1991,6 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-    const hero = el('a', 'plan-hero'); hero.href = '#/plan';
-  hero.innerHTML = `<span class="ph-ic">${ICONS.plan}</span><span class="ph-t">${T('خطة ٤ أيام للعملي')}</span><span class="ph-ar">‹</span>`;
-  app.appendChild(hero);
   const sol = el('a', 'plan-hero'); sol.href = '#/solved';
   sol.style.cssText = 'background:linear-gradient(135deg,#1f8f5f,#2fae74)';
   sol.innerHTML = `<span class="ph-ic">${ICONS.exam}</span><span class="ph-t">${T('الامتحان المحلول')}</span><span class="ph-ar">‹</span>`;
