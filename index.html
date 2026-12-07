@@ -809,6 +809,12 @@ body.dark .secmd th,body.dark .secmd td{border-color:rgba(255,255,255,.16)}
 .tba{background:rgba(47,111,237,.06);border-radius:12px;padding:10px 12px;line-height:1.6;font-size:14px}
 .tbsrc{margin-top:6px;font-style:italic;font-size:12px;opacity:.7}
 body.dark .tba{background:rgba(47,111,237,.16)}
+
+/* language switch */
+.langsw{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card);flex:0 0 auto}
+.langsw .lsb{border:0;background:transparent;color:#9aa6bd;font:700 12px/1 inherit;padding:7px 10px;cursor:pointer;letter-spacing:.02em}
+.langsw .lsb.on{background:#2f6fed;color:#fff}
+body.dark .langsw .lsb{color:#8b97ad}
 </style>
 </head>
 <body>
@@ -1852,10 +1858,17 @@ function setTop(title, backHash) {
   const gear = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'); gear.href = '#/settings';
   const dict = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M9 7h7M9 11h7"/></svg>');
   dict.href = '#/dict'; dict.setAttribute('aria-label', 'dictionary');
-  const langBtn = el('button', 'iconbtn lang', LANG === 'en' ? 'AR' : 'EN');
-  langBtn.setAttribute('aria-label', 'language');
-  langBtn.onclick = () => setLang(LANG === 'en' ? 'ar' : 'en');
-  t.appendChild(langBtn);
+  const sw = el('div', 'langsw');
+  sw.setAttribute('role', 'group');
+  sw.setAttribute('aria-label', 'language');
+  [['en', 'EN'], ['ar', 'عربي']].forEach(function (pair) {
+    const b = el('button', 'lsb' + (LANG === pair[0] ? ' on' : ''), pair[1]);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', LANG === pair[0] ? 'true' : 'false');
+    b.onclick = () => { if (LANG !== pair[0]) setLang(pair[0]); };
+    sw.appendChild(b);
+  });
+  t.appendChild(sw);
   t.appendChild(dict);
   t.appendChild(gear);
 }
@@ -2874,7 +2887,7 @@ function renderSection(cid, sid) {
     _mc.innerHTML = _md;
     app.appendChild(_mc);
   }
-  const _nodes = (_mdEn || _mdAr) ? nodes.filter(n => ['s-q', 's-mq', 's-top'].indexOf(n[0]) >= 0) : nodes;
+  const _nodes = (_mdEn || _mdAr) ? nodes.filter(n => ['s-q', 's-mq', 's-top'].indexOf(n[0]) >= 0 || (n[0] === 's-pr' && LANG !== 'en')) : nodes;
   if (_nodes.length) app.appendChild(jump(_nodes.map(n => [n[0], n[1]])));
   _nodes.forEach(([id, label, fn]) => { app.appendChild(sec_head(id, label)); app.appendChild(fn()); });
   app.appendChild(el('div', 'foot', LANG === 'en' ? `Section ${nNum} of ${arr.length}` : `سكشن ${nNum} من ${arr.length}`));
