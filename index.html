@@ -605,6 +605,20 @@ window.AUDIO["mol-l9"]="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2Z
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+function pl(n, one, two, few, many) {
+  const v = Number(n) || 0;
+  if (v === 1) return one;
+  if (v === 2) return two;
+  if (v >= 3 && v <= 10) return arN(v) + ' ' + few;
+  return arN(v) + ' ' + many;
+}
+const cntL = n => pl(n, 'محاضرة واحدة', 'محاضرتين', 'محاضرات', 'محاضرة');
+const cntQ = n => pl(n, 'سؤال واحد', 'سؤالين', 'أسئلة', 'سؤال');
+const cntK = n => pl(n, 'كارت واحد', 'كاردين', 'كروت', 'كارت');
+const cntD = n => pl(n, 'يوم واحد', 'يومين', 'أيام', 'يوم');
+const cntR = n => pl(n, 'نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة');
+const cntT = n => pl(n, 'مصطلح واحد', 'مصطلحين', 'مصطلحات', 'مصطلح');
+const cntS = n => pl(n, 'سكشن واحد', 'سكشنين', 'سكاشن', 'سكشن');
 const ORD = { 1: 'الأولى', 2: 'الثانية', 3: 'الثالثة', 4: 'الرابعة', 5: 'الخامسة', 6: 'السادسة', 7: 'السابعة', 8: 'الثامنة', 9: 'التاسعة', 10: 'العاشرة', 11: 'الحادية عشرة', 12: 'الثانية عشرة' };
 const arOrd = n => ORD[n] || ('رقم ' + arN(n));
 const arN = v => { const n = Number(v); if (!isFinite(n)) return '—'; return String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); };
@@ -787,7 +801,7 @@ function renderSearch() {
     const q = inp.value.trim(); out.innerHTML = '';
     if (q.length < 2) { out.appendChild(el('div', 'muted small', 'اكتبي حرفين على الأقل.')); return; }
     const r = searchAll(q);
-    out.appendChild(el('div', 'sgroup', arN(r.length) + ' نتيجة'));
+    out.appendChild(el('div', 'sgroup', cntR(r.length)));
     if (!r.length) { out.appendChild(el('div', 'note', 'مفيش حاجة بالكلمة دي. جرّبي كلمة تانية أو كلمة إنجليزي.')); return; }
     let last = '';
     r.forEach(({ it }) => {
@@ -900,11 +914,11 @@ function todayPlan(cid) {
   const next = (c.lectures || []).find(L => !done[L.id]);
   if (next) items.push({ t: `محاضرة ${arN(next.n)}: ${next.title}`, m: 25, h: `#/c/${c.id}/${next.id}` });
   const due = wrongDue().length;
-  if (due) items.push({ t: `راجعي ${arN(due)} سؤال غلط`, m: Math.min(20, 5 * due), h: '#/mistakes' });
+  if (due) items.push({ t: `راجعي ${cntQ(due)} غلط`, m: Math.min(20, 5 * due), h: '#/mistakes' });
   if (!items.length) items.push({ t: 'كمّلي محاضرة أو اعملي امتحان سريع', m: 15, h: `#/c/${c.id}` });
   const mins = items.reduce((a, b) => a + b.m, 0);
   const box = el('div', 'today');
-  box.innerHTML = `<div class="tk">خطة النهاردة${best ? ' · فاضل ' + arN(best.left) + ' يوم للامتحان' : ''}</div>` +
+  box.innerHTML = `<div class="tk">خطة النهاردة${best ? ' · فاضل ' + cntD(best.left) + ' للامتحان' : ''}</div>` +
     items.map(i => `<a class="trow" href="${i.h}"><span>${i.t}</span><span class="tm">${arN(i.m)} د</span></a>`).join('') +
     `<div class="ttot">المجموع ${arN(mins)} دقيقة</div>`;
   return box;
@@ -945,7 +959,7 @@ function renderHome() {
       a2.href = c.ready ? `#/c/${c.id}` : '#/';
       a2.innerHTML = `<div class="dot" style="background:${c.color}">${c.badge}</div>
       <div style="flex:1;min-width:0"><div class="t">${c.name || c.ar}</div>
-      <div class="s">${c.name}${c.ready ? ` · ${arN((c.lectures || []).length)} محاضرة` + ((c.sections || []).length ? ` · ${arN((c.sections || []).length)} سكشن` : '') : ''}</div></div>
+      <div class="s">${c.name}${c.ready ? ` · ${cntL((c.lectures || []).length)}` + ((c.sections || []).length ? ` · ${cntS((c.sections || []).length)}` : '') : ''}</div></div>
       ${c.ready ? '<div style="color:#b8c0d4;font-size:22px">‹</div>' : '<span class="pill gray">قريب</span>'}`;
       g.appendChild(a2);
     });
@@ -1347,7 +1361,7 @@ function renderExam(cid, kind) {
   }
   if (!EXAM.finished) {
     app.appendChild(el('h1', '', kind === 'mid' ? 'امتحان الميدتيرم' : 'امتحان تجريبي'));
-    app.appendChild(el('div', 'muted small', `${arN(EXAM.qs.length)} سؤال · ${arN(Math.round(EXAM.left / 60))} دقيقة · اختر الإجابة وبعدين سلّم.`));
+    app.appendChild(el('div', 'muted small', `${cntQ(EXAM.qs.length)} · ${arN(Math.round(EXAM.left / 60))} دقيقة · اختر الإجابة وبعدين سلّم.`));
     const t = el('div', 'timer', `<span>⏱</span> <b id="tleft"></b>`);
     app.appendChild(t);
     const fmt = s => arN(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
@@ -1442,7 +1456,7 @@ function renderPlan(cid) {
   });
   const n = (c.lectures || []).length * 3;
   const d = Object.keys(plan).filter(k => plan[k]).length;
-  app.appendChild(el('div', 'foot', `خلصتي ${d} من ${n}`));
+  app.appendChild(el('div', 'foot', `خلصتي ${arN(d)} من ${arN(n)} مرة`));
 }
 
 
@@ -1604,7 +1618,7 @@ function renderDict() {
   back.style.marginBottom = '10px';
   back.onclick = () => { DICT_C = null; route(); };
   app.appendChild(back);
-  app.appendChild(el('div', 'muted small', `${c.name || c.ar} · ${arN(all.length)} مصطلح · بحث فوري · شغال من غير نت`));
+  app.appendChild(el('div', 'muted small', `${c.name || c.ar} · ${cntT(all.length)} · بحث فوري · شغال من غير نت`));
   const inp = document.createElement('input');
   inp.className = 'sinput'; inp.placeholder = 'اكتبي كلمة عربي أو إنجليزي…'; inp.style.margin = '12px 0'; inp.dir = 'auto';
   app.appendChild(inp);
@@ -1626,7 +1640,7 @@ function renderMistakes() {
   const app = $('#app'); app.innerHTML = '';
   const m = wrongAll(), keys = Object.keys(m);
   app.appendChild(el('h1', '', 'أخطائي'));
-  app.appendChild(el('div', 'muted small', `${arN(keys.length)} سؤال مسجّل · بيتعادوا بعد يوم، وبعد ٣ أيام، وبعد أسبوع — وبيتشالوا لما تجاوبيه صح مرتين ورا بعض`));
+  app.appendChild(el('div', 'muted small', `${cntQ(keys.length)} مسجّل · بيتعادوا بعد يوم، وبعد ٣ أيام، وبعد أسبوع — وبيتشالوا لما تجاوبيه صح مرتين ورا بعض`));
   if (!keys.length) { app.appendChild(el('div', 'empty', 'لسه مفيش أخطاء مسجّلة. اعملي امتحان وأي سؤال تغلطي فيه هيتسجل هنا لوحده.')); return; }
   const due = wrongDue();
   if (REV) return renderReview(app, REV);
