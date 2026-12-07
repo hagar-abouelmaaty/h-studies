@@ -469,6 +469,7 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
 .c-lbl.res{color:#0f9d58}
 .c-ar,.ans-ar,.pt-ar,.qsum-a,.epts li .ear,table.cmp td .c-ar,.c-ar div{unicode-bidi:isolate;text-align:right;word-break:normal;overflow-wrap:break-word;hyphens:none;line-height:1.75}
 .cause{word-break:normal;overflow-wrap:break-word;hyphens:none}
+.cause .c-ar+.c-ar{margin-top:6px}
 .kwchip{flex-direction:row;align-items:baseline;gap:10px;width:100%}
 .kwchip .kwe{flex:0 0 34%;text-align:left;direction:ltr;font-family:Inter,system-ui,sans-serif}
 .kwchip .kwa{flex:1 1 auto;text-align:right;direction:rtl;unicode-bidi:isolate}
@@ -1514,8 +1515,8 @@ function renderLecture(cid, lid) {
     L.cause.forEach(x => {
       const d = el('div', 'cause');
       d.innerHTML = `<div class="c-what">${x.what}</div>
-        <div class="c-lbl">${T('ليه؟')}</div><div class="c-ar">${x.why}</div>
-        <div class="c-lbl res">${T('يعني إيه؟')}</div><div class="c-ar">${x.result}</div>`;
+        <div class="c-ar">${x.why}</div>
+        <div class="c-ar">${x.result}</div>`;
       A.appendChild(d);
     });
   }
@@ -1626,7 +1627,7 @@ function renderSection(cid, sid) {
   }
   if (S.cause && S.cause.length) {
     app.appendChild(el('div', 'kicker', 'سبب ونتيجة'));
-    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-lbl">${T('ليه؟')}</div><div class="c-ar">${x.why}</div><div class="c-lbl res">${T('يعني إيه؟')}</div><div class="c-ar">${x.result}</div>`; app.appendChild(d); });
+    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-ar">${x.why}</div><div class="c-ar">${x.result}</div>`; app.appendChild(d); });
   }
   if (S.mistakes && S.mistakes.length) {
     app.appendChild(el('div', 'kicker', 'أخطاء شائعة'));
