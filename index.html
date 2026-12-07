@@ -1433,6 +1433,7 @@ function renderPlan4() {
 }
 
 /* ============ helpers ============ */
+const NOFILE = (typeof location !== 'undefined' && location.protocol === 'file:');
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = (typeof html === 'string' && LANG === 'en' && EN[html]) ? EN[html] : html; return n; };
@@ -2162,12 +2163,6 @@ function renderCourseHome(cid) {
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('div', 'muted small', cname(c)));
   app.appendChild(el('h1', '', LANG === 'en' ? 'Choose a section' : 'اختاري القسم'));
-  if (LANG === 'en' && ['mol', 'bio', 'food', 'mic'].indexOf(cid) >= 0) {
-    const wip = el('div', 'muted small');
-    wip.style.cssText = 'opacity:.55;font-style:italic;margin:-4px 0 12px';
-    wip.textContent = 'English version in progress';
-    app.appendChild(wip);
-  }
   const nL = (c.lectures || []).length, nS = (c.sections || []).length;
   const mk = (k, label, icon, n, sub) => {
     const a = el('a', 'item');
@@ -2292,6 +2287,7 @@ function videoBlock(key) {
 
 /* ============ audio ============ */
 function audioBlock(id, titleAr) {
+  if (NOFILE) return el('div', '', '');
   const src = AUDIO[id];
   const box = el('div', 'audio-box');
   if (src) {
@@ -2472,6 +2468,7 @@ function lightbox(src, cap) {
   document.body.appendChild(ov);
 }
 function lecFigures(A, L) {
+  if (NOFILE) return;
   (L.images || []).filter(im => im && im.file).forEach(im => {
     const BMAP = { keywords: 's-kw', summary: 's-sum', points: 's-pt', cause: 's-cc', mistakes: 's-mis', compare: 's-cmp', takeaway: 's-sum', top10: 's-top', exam: 's-exam' };
     const target = document.getElementById(BMAP[im.block] || im.block || 's-sum') || document.getElementById('s-top');
@@ -2887,7 +2884,7 @@ function renderSection(cid, sid) {
     return d;
   });
   const imgs = (window.SECIMGS && window.SECIMGS[cid] && window.SECIMGS[cid][String(nNum)]) || [];
-  if (imgs.length) add('s-imgs', 'صور من السلايد', () => {
+  if (imgs.length && !NOFILE) add('s-imgs', 'صور من السلايد', () => {
     const box = el('div', 'simg');
     const CAPP = window.SECCAPS || {};
     imgs.forEach((f, i) => {
