@@ -1452,14 +1452,14 @@ function videoBlock(key) {
 }
 
 /* ============ audio ============ */
-function audioBlock(id) {
+function audioBlock(id, titleAr) {
   const src = AUDIO[id];
   const box = el('div', 'audio-box');
   if (src) {
     const dur = (window.AUDIO_DUR || {})[id];
     const mm = dur ? Math.floor(dur / 60) : 0, ss = dur ? Math.round(dur % 60) : 0;
     const dstr = dur ? arN(mm + ':' + String(ss).padStart(2, '0')) : '';
-    box.innerHTML = `<div class="audio-head"><span class="aico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">${T('اسمعي المحاضرة')}</div></div></div>`;
+    box.innerHTML = `<div class="audio-head"><span class="aico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">${titleAr ? (LANG === 'en' ? 'Listen to the section' : titleAr) : T('اسمعي المحاضرة')}</div></div></div>`;
     const au = document.createElement('audio');
     au.controls = true; au.preload = 'metadata'; au.setAttribute('playsinline', ''); au.src = src;
     box.appendChild(au);
@@ -1955,7 +1955,7 @@ function renderSection(cid, sid) {
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('سكشن')} ${nNum}`));
   app.appendChild(el('h1', '', secTitle(S)));
-  app.appendChild(audioBlock(cid + '-s' + nNum));
+  app.appendChild(audioBlock(cid + '-s' + nNum, 'اسمعي شرح السكشن'));
   const _vb = videoBlock(cid + '-s' + nNum); if (_vb) app.appendChild(_vb);
 
   const nodes = [];
