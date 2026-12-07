@@ -1149,7 +1149,7 @@ function courseNav(cid, active) {
   const c = course(cid);
   const defs = [['lec', tr('lec'), ICONS.lec]];
   if ((c.sections || []).length) defs.push(['sec', tr('sec'), ICONS.sec]);
-  defs.push(['exam', tr('exam'), ICONS.exam], ['cards', tr('cards'), ICONS.cards], ['plan', tr('plan'), ICONS.plan], ['top', tr('top'), ICONS.top]);
+  defs.push(['plan', tr('plan'), ICONS.plan]);
   const nav = el('nav', 'sidetabs');
   defs.forEach(([k, l, ic]) => {
     const a = el('a', 'stab' + (active === k ? ' on' : ''));
@@ -1301,6 +1301,51 @@ function mindmap(M) {
   return box;
 }
 
+
+function lecCards(L) {
+  const box = el('div', '');
+  const deck = (L.keywords || []).slice();
+  if (!deck.length) return box;
+  let i = 0, show = false, sx = 0, moved = false;
+  const cnt = el('div', 'muted small', '');
+  const card = el('div', 'flash');
+  card.setAttribute('role', 'button');
+  const paint = () => {
+    const k = deck[i];
+    card.innerHTML = show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div>`;
+    cnt.textContent = LANG === 'en' ? arN(i + 1) + ' of ' + arN(deck.length) : arN(i + 1) + ' من ' + arN(deck.length);
+  };
+  card.addEventListener('click', () => { if (moved) { moved = false; return; } show = !show; paint(); });
+  card.addEventListener('touchstart', e => { sx = e.changedTouches[0].clientX; moved = false; }, { passive: true });
+  card.addEventListener('touchmove', e => { if (Math.abs(e.changedTouches[0].clientX - sx) > 12) moved = true; }, { passive: true });
+  card.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (moved && Math.abs(dx) > 40) { i = (i + (dx < 0 ? 1 : -1) + deck.length) % deck.length; show = false; paint(); }
+  });
+  box.appendChild(cnt); box.appendChild(card);
+  paint();
+  return box;
+}
+function lecExam(L) {
+  const box = el('div', '');
+  const qs = [];
+  (L.mcq || []).forEach(q => qs.push({ t: 'mcq', q: q.q, opts: q.opts || q.options || [], a: q.a != null ? q.a : q.answer }));
+  (L.tf || []).forEach(q => qs.push({ t: 'tf', q: q.q, a: q.a }));
+  (L.fill || []).forEach(q => qs.push({ t: 'fill', q: q.q, a: q.a }));
+  if (!qs.length) return box;
+  qs.forEach((q, k) => {
+    const d = el('details', 'qa');
+    let ans = '';
+    if (q.t === 'mcq') {
+      const idx = typeof q.a === 'number' ? q.a : (q.a && q.a.j != null ? q.a.j : null);
+      ans = idx != null && q.opts[idx] != null ? q.opts[idx] : (typeof q.a === 'string' ? q.a : '');
+    } else if (q.t === 'tf') { ans = (q.a === true || q.a === 1 || /^(true|صح)$/i.test(String(q.a))) ? 'True' : 'False'; }
+    else { ans = q.a || ''; }
+    d.innerHTML = `<summary><span class="qnum2">${k + 1}</span><span class="qq" dir="ltr">${q.q}</span><span class="arrow">▼</span></summary><div class="qa-body"><div class="ans-en">${ans}</div></div>`;
+    box.appendChild(d);
+  });
+  return box;
+}
 /* ============ lecture ============ */
 function renderLecture(cid, lid) {
   const c = course(cid), L = lec(cid, lid);
@@ -1470,6 +1515,8 @@ function renderLecture(cid, lid) {
     L.top10.forEach(t => ol.appendChild(el('li', '', t)));
     app.appendChild(ol);
   }
+  if ((L.keywords || []).length) { app.appendChild(sec_head('s-cards', 'كروت المحاضرة')); app.appendChild(lecCards(L)); }
+  { const ex = lecExam(L); if (ex.children.length) { app.appendChild(sec_head('s-exam', 'امتحان المحاضرة')); app.appendChild(ex); } }
 
   const nav = el('div', 'nav2');
   if (i > 0) { const p = el('a', 'btn ghost', '‹ السابق'); p.href = `#/c/${cid}/${arr[i - 1].id}`; nav.appendChild(p); }
