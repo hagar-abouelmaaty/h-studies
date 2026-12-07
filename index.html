@@ -914,9 +914,6 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-  app.appendChild(el('div', 'hero', `<h1>خدي نفس وابدئي</h1>
-    <p>كل محاضرة فيها: صوت، خلاصة سؤال وجواب، مصطلحات تغطيها بإيدك، نقط الامتحان، مقارنات، أخطاء شائعة، حفظ سريع، وأسئلة بأربع صيغ.</p>
-    <p style="margin-top:10px;font-size:13.5px;opacity:.9">${arN(totalLec)} محاضرة · خلصتي ${arN(doneCount)}</p>`));
   const mday = el('div', 'motivday');
   mday.innerHTML = `<div class="mdk">لحظة قبل ما تبدئي</div><div class="mdt">${motivOfDay()}</div>`;
   app.appendChild(mday);
@@ -1569,7 +1566,9 @@ function renderGuide() {
   setTop(tr('guide'), '#/'); setTabs('#/guide');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(newsBlock());
-  app.appendChild(el('div', 'note', '<b>تصميم التطبيق:</b> هاجر صالح — الفكرة والتصميم وترتيب المحتوى.'));
+  const des = el('div', 'note');
+  des.innerHTML = '<b>تصميم التطبيق:</b> هاجر صالح إبراهيم أبو المعاطي<br><span style="color:var(--muted)">الفكرة والتصميم وترتيب المحتوى.</span>';
+  app.appendChild(des);
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
 }
 
