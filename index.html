@@ -518,6 +518,10 @@ html[data-theme="dark"] .camp,html[data-theme="dark"] .dayrow{background:var(--c
 html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
 .motivlink{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-weight:800;font-size:14.5px;color:var(--accent);text-decoration:none}
 
+.dictchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dictchips::-webkit-scrollbar{display:none}
+.dictchips .chip{white-space:nowrap;font-family:inherit;cursor:pointer}
+.dictchips .chip.on{background:#2f6fed;color:#fff;border-color:#2f6fed}
 </style>
 </head>
 <body>
@@ -604,24 +608,25 @@ window.AUDIO["mol-l9"]="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2Z
 /* ============ helpers ============ */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
-function pl(n, one, two, few, many) {
+const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = (typeof html === 'string' && LANG === 'en' && EN[html]) ? EN[html] : html; return n; };
+function pl(n, aOne, aTwo, aFew, aMany, enOne, enMany) {
   const v = Number(n) || 0;
-  if (v === 1) return one;
-  if (v === 2) return two;
-  if (v >= 3 && v <= 10) return arN(v) + ' ' + few;
-  return arN(v) + ' ' + many;
+  if (LANG === 'en') return arN(v) + ' ' + (v === 1 ? enOne : enMany);
+  if (v === 1) return aOne;
+  if (v === 2) return aTwo;
+  if (v >= 3 && v <= 10) return arN(v) + ' ' + aFew;
+  return arN(v) + ' ' + aMany;
 }
-const cntL = n => pl(n, 'محاضرة واحدة', 'محاضرتين', 'محاضرات', 'محاضرة');
-const cntQ = n => pl(n, 'سؤال واحد', 'سؤالين', 'أسئلة', 'سؤال');
-const cntK = n => pl(n, 'كارت واحد', 'كاردين', 'كروت', 'كارت');
-const cntD = n => pl(n, 'يوم واحد', 'يومين', 'أيام', 'يوم');
-const cntR = n => pl(n, 'نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة');
-const cntT = n => pl(n, 'مصطلح واحد', 'مصطلحين', 'مصطلحات', 'مصطلح');
-const cntS = n => pl(n, 'سكشن واحد', 'سكشنين', 'سكاشن', 'سكشن');
+const cntL = n => pl(n, 'محاضرة واحدة', 'محاضرتين', 'محاضرات', 'محاضرة', 'lecture', 'lectures');
+const cntQ = n => pl(n, 'سؤال واحد', 'سؤالين', 'أسئلة', 'سؤال', 'question', 'questions');
+const cntK = n => pl(n, 'كارت واحد', 'كاردين', 'كروت', 'كارت', 'card', 'cards');
+const cntD = n => pl(n, 'يوم واحد', 'يومين', 'أيام', 'يوم', 'day', 'days');
+const cntR = n => pl(n, 'نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة', 'result', 'results');
+const cntT = n => pl(n, 'مصطلح واحد', 'مصطلحين', 'مصطلحات', 'مصطلح', 'term', 'terms');
+const cntS = n => pl(n, 'سكشن واحد', 'سكشنين', 'سكاشن', 'سكشن', 'section', 'sections');
 const ORD = { 1: 'الأولى', 2: 'الثانية', 3: 'الثالثة', 4: 'الرابعة', 5: 'الخامسة', 6: 'السادسة', 7: 'السابعة', 8: 'الثامنة', 9: 'التاسعة', 10: 'العاشرة', 11: 'الحادية عشرة', 12: 'الثانية عشرة' };
 const arOrd = n => ORD[n] || ('رقم ' + arN(n));
-const arN = v => { const n = Number(v); if (!isFinite(n)) return '—'; return String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); };
+const arN = v => { const n = Number(v); if (!isFinite(n)) return '—'; const t = String(v); return LANG === 'en' ? t.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); };
 const LS = { get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch (e) { } } };
 let done = LS.get('done', {});
 let plan = LS.get('plan', {});
@@ -642,7 +647,69 @@ function motivOfDay(){
 }
 
 /* ============ language (chrome only) ============ */
-let LANG = LS.get('lang', 'ar');
+let LANG = LS.get('lang2', 'en');
+const EN = {
+ 'الرئيسية':'Home','المقالي':'Essays','الدليل':'Guide','المحاضرات':'Lectures','السكاشن':'Sections',
+ 'امتحان':'Exam','كروت':'Cards','خطة المراجعة':'Study plan','أهم ١٠':'Top 10','‹ رجوع':'‹ Back',
+ 'الإعدادات':'Settings','وضع الامتحان':'Exam mode','بنك الميدتيرم':'Midterm bank','كروت المصطلحات':'Flashcards',
+ 'أهم ١٠ نقط':'Top 10 points','بحث':'Search','تم':'Done','فتح':'Open','قريب':'Soon',
+ 'أدوات المذاكرة':'Study tools','بمؤقت وتصحيح ودرجة':'Timer, marking and a score',
+ 'أسئلة الميدتيرم محلولة':'Solved midterm questions','الأسئلة اللي غلطتي فيها':'The questions you got wrong',
+ 'كل المصطلحات عربي وإنجليزي':'All terms, Arabic and English','ورقة قبل الامتحان':'One sheet before the exam',
+ 'أهم ١٠ نقط قبل الامتحان':'Top 10 points before the exam','كمّلي من حيث وقفتي':'Continue where you stopped',
+ 'دوّري على أي كلمة في كل المحاضرات':'Search any word across all lectures','بحث في كل المحاضرات':'Search all lectures',
+ 'اكتبي حرفين على الأقل.':'Type at least 2 letters.',
+ 'مفيش حاجة بالكلمة دي. جرّبي كلمة تانية أو كلمة إنجليزي.':'Nothing matches. Try another word.',
+ 'تنطيط للقسم':'Jump to section','فتح المحاضرة':'Open lecture','عنوان':'Title','نقطة':'Point',
+ 'نقطة امتحان':'Exam point','مصطلح':'Term','سؤال':'Question','نتيجة':'Result','الخلاصة':'Summary',
+ 'سبب ونتيجة':'Cause and effect','مقارنة':'Comparison','خطأ شائع':'Common mistake','حفظ سريع':'Memory hook',
+ 'مقالي':'Essay','خريطة':'Map','الوضع الليلي':'Dark mode','خلفية غامقة مريحة للعين بالليل':'A dark background for night reading',
+ 'حجم الخط':'Text size','كبير كفاية للقراية على الموبايل':'Comfortable size for reading on mobile',
+ 'صغير':'Small','عادي':'Normal','كبير':'Large','النسخة ١.٠':'Version 1.0',
+ '<b>عن التطبيق:</b> كل الكلام من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم. مفيش حاجة من برّه المحاضرات. التطبيق شغال من غير نت، وبيحفظ تقدّمك على جهازك.':
+   '<b>About:</b> All content comes from Dr. Rami El-Shazly\'s lectures and Dr. Amira Atlam\'s sections. Nothing from outside the lectures. The app works offline and keeps your progress on your device.',
+ 'خطة النهاردة':'Today plan','د':'min','دقيقة':'min','المجموع':'Total',
+ 'كمّلي محاضرة أو اعملي امتحان سريع':'Continue a lecture or take a quick exam',
+ 'النسخة دي للمحاضرات. السكاشن هتتضاف بعد كده.':'Lectures only for now. Sections come later.',
+ 'السكاشن هتتضاف بعد ما المحاضرات تخلص':'Sections will be added after the lectures.',
+ 'اسمعي المحاضرة':'Listen to the lecture','صوت بيشرح ويقولك على نقط الامتحان':'Audio that explains and points out the exam points',
+ 'الصوت بيتسجل':'Audio is being recorded','هيتضاف هنا لما يخلص':'It will appear here when ready',
+ 'إظهار الإجابة':'Show answer','الإجابة: ':'Answer: ','بالعربي: ':'Arabic: ','بالعربي:':'Arabic:',
+ 'خطة الإجابة':'Answer plan','نموذج الإجابة':'Model answer','محاضرة':'Lecture','سكشن':'Section',
+ 'الفكرة في سطر: ':'In one line: ','الخلاصة سؤال وجواب':'Summary — questions and answers',
+ 'ملف المحاضرة (PDF)':'Lecture file (PDF)','بيفتح في درايف':'Opens in Drive','فيديوهات تشرح المحاضرة':'Videos explaining the lecture',
+ 'المصطلحات':'Terms','غطي الإنجليزي وأنا أسأل نفسي':'Hide the English','اكشفي الإنجليزي':'Show the English',
+ 'نقط الامتحان سؤال وجواب':'Exam points — questions and answers','ليه؟':'Why?','يعني إيه؟':'What it means',
+ 'المقارنات':'Comparisons','أخطاء شائعة':'Common mistakes','الأسئلة':'Questions','أسئلة محلولة':'Solved questions',
+ 'أ) اختيار من متعدد':'A) Multiple choice','ب) صح أو غلط':'B) True or false','ج) أكمل':'C) Fill in',
+ 'صح':'True','غلط':'False','المقالي — إجابات نموذجية قصيرة':'Essays — short model answers',
+ 'خريطة المحاضرة':'Lecture map','‹ السابق':'‹ Previous','التالي ›':'Next ›','✓ خلصتها':'✓ Done',
+ 'علّمي إنك خلصتيها':'Mark as done','الكلمات المفتاحية':'Keywords','الخلاصة بالعربي':'Summary in Arabic',
+ 'اللي بيتسأل في العملي':'What gets asked in the lab','بيتسأل إزاي: ':'How it is asked: ',
+ 'تدريب على العملي':'Lab practice','سؤال مقالي متوقع':'Expected essay question','خريطة السكشن':'Section map',
+ 'أهم نقط العملية':'Key practical points','البنك لسه بيتجهز':'The bank is being prepared',
+ 'امتحان الميدتيرم':'Midterm exam','امتحان تجريبي':'Mock exam','اختر الإجابة وبعدين سلّم.':'Pick an answer, then submit.',
+ 'سلّم الامتحان':'Submit exam','النتيجة':'Result','ممتاز.':'Excellent.','كويس.':'Good.','محتاجة مراجعة.':'Needs revision.',
+ 'مفيش':'none','امتحان تاني':'Retake','لسه مفيش كروت':'No cards yet','اقلب الكارت':'Flip the card',
+ 'خلصتي كل المحاضرات.':'All lectures done.','النهاردة':'Today','بكرة':'Tomorrow','معسكر المادة':'Exam camp',
+ 'أخبار الجامعة':'University news','أخبار مهمة':'Important news',
+ 'جامعة المنصورة الجديدة — الموقع الرسمي':'New Mansoura University — official site',
+ 'كلية العلوم — جامعة المنصورة الجديدة':'Faculty of Science — New Mansoura University',
+ 'الصفحة الرسمية للجامعة على فيسبوك':'University official Facebook page',
+ 'مفيش خبر متأكد دلوقتي. أي حاجة رسمية عن الجدول أو الامتحانات بتتعلن على موقع الكلية الأول، ولو في خبر جديد هيتحط هنا.':
+   'No confirmed news yet. Anything official about schedules or exams is announced on the faculty site first, and new items will appear here.',
+ 'التاريخ مش صالح. اختاري التاريخ تاني.':'Invalid date. Pick another one.',
+ 'تاريخ الامتحان عدّى. غيّريه لو لسه قدامك امتحان.':'The exam date has passed. Change it if the exam is still ahead.',
+ 'بالتوفيق ❤':'Good luck ❤','الفكرة والتصميم وترتيب المحتوى.':'Concept, design and content arrangement.',
+ 'القاموس':'Dictionary','مفيش مصطلح بالكلمة دي في مادة ':'No term matches in ','اكتبي كلمة…':'Search…',
+ 'أخطائي':'My mistakes','لسه مفيش أخطاء مسجّلة.':'No mistakes recorded yet.',
+ 'مفيش حاجة مستحقة دلوقتي — اختبريني في الكل':'Nothing due now — test me on all',
+ 'اختبريني فيهم (':'Test me on (',' مستحقين)':' due)','تمام':'OK','اللي بعده':'Next',
+ 'خلصتي المراجعة.':'Review done.','✓ صح — اتحسبت لك':'✓ Correct','✗ غلط — الصح: ':'✗ Wrong — correct answer: ',
+ 'مراجعة: ':'Review: ','سؤال ':'Question ','اللي بعده':'Next','تصميم التطبيق:':'App design:','نقط الامتحان':'Exam points','أخطاء':'Mistakes','مصطلحات':'Terms','اللي بيتسأل':'What gets asked','تدريب':'Practice','أهم نقط':'Key points','المواد':'Courses',
+ '✗ إجابتك: ':'✗ Your answer: ','الصح: ':'Correct: '
+};
+function T(s) { return LANG === 'en' ? (EN[s] || s) : s; }
 const TXT = {
   home:['الرئيسية','Home'], essay:['المقالي','Essays'], guide:['الدليل','Guide'],
   lec:['المحاضرات','Lectures'], sec:['السكاشن','Sections'], exam:['امتحان','Exam'],
@@ -654,7 +721,7 @@ const TXT = {
   essayTitle:['المقالي','Essays'], searchTitle:['بحث','Search'], done:['تم','Done'], openTxt:['فتح','Open']
 };
 function tr(k){ const v = TXT[k]; return v ? v[LANG === 'en' ? 1 : 0] : k; }
-function setLang(l){ LANG = l; LS.set('lang', l); route(); }
+function setLang(l){ LANG = l; LS.set('lang2', l); route(); }
 const isDone = id => !!done[id];
 function toggleDone(id) { done[id] = !done[id]; LS.set('done', done); route(); }
 const AUDIO = window.AUDIO || {};
@@ -696,20 +763,20 @@ function resumeInfo() {
   const p = String(r.h).replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] !== 'c' || !p[1]) return null;
   const c = course(p[1]); if (!c || !c.ready) return null;
-  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: 'المحاضرة ' + arOrd(L.n), c: c.name || c.ar }; }
-  if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: 'السكشن ' + arOrd(S.n), c: c.name || c.ar }; }
+  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: LANG === 'en' ? 'Lecture ' + arN(L.n) : 'المحاضرة ' + arOrd(L.n), c: LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name) }; }
+  if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: LANG === 'en' ? 'Section ' + arN(S.n) : 'السكشن ' + arOrd(S.n), c: LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name) }; }
   return null;
 }
 function resumeCard() {
   const r = resumeInfo(); if (!r) return null;
   const a = el('a', 'resume'); a.href = r.h;
-  a.innerHTML = `<div style="min-width:0;text-align:right"><div class="rt">كمّلي من حيث وقفتي</div><div class="rs" style="direction:ltr;text-align:right">${r.c}</div><div class="rs">${r.n}</div></div><span class="go">فتح</span>`;
+  a.innerHTML = `<div style="min-width:0;text-align:right"><div class="rt">${T('كمّلي من حيث وقفتي')}</div><div class="rs" style="direction:ltr;text-align:right">${r.c}</div><div class="rs">${r.n}</div></div><span class="go">${T('فتح')}</span>`;
   a.onclick = (e) => { e.preventDefault(); const y = r.y; location.hash = r.h; setTimeout(() => window.scrollTo(0, y), 160); };
   return a;
 }
 function searchBar() {
   const a = el('a', 'sbar'); a.href = '#/search';
-  a.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>دوّري على أي كلمة في كل المحاضرات</span>`;
+  a.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>${T('دوّري على أي كلمة في كل المحاضرات')}</span>`;
   return a;
 }
 
@@ -793,8 +860,7 @@ function renderSearch() {
   setTop('بحث', '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(el('h1', '', 'بحث في كل المحاضرات'));
-  app.appendChild(el('div', 'muted small', 'اكتبي أي كلمة، وهتطلعلك كل الأماكن اللي اتذكرت فيها، وتقدري تنطّي على القسم على طول.'));
-  const inp = el('input', 'sinput'); inp.type = 'search'; inp.dir = 'auto'; inp.setAttribute('placeholder', 'مثلاً: نيوكليوتيد، replication، primer'); inp.style.marginTop = '12px';
+  const inp = el('input', 'sinput'); inp.type = 'search'; inp.dir = 'auto'; inp.setAttribute('placeholder', T('بحث')); inp.style.marginTop = '12px';
   app.appendChild(inp);
   const out = el('div', ''); app.appendChild(out);
   const run = () => {
@@ -811,7 +877,7 @@ function renderSearch() {
       const t = it.text.slice(0, 230);
       const lat = (t.match(/[A-Za-z]/g) || []).length, ara = (t.match(/[\u0600-\u06FF]/g) || []).length;
       const dirAttr = lat > ara ? ' dir="ltr" style="text-align:left"' : '';
-      a.innerHTML = `<div class="st">${it.type}</div><div class="sx"${dirAttr}>${hl(t, q)}</div><div class="sl">${it.anchor ? 'تنطيط للقسم' : 'فتح المحاضرة'}</div>`;
+      a.innerHTML = `<div class="st">${T(it.type)}</div><div class="sx"${dirAttr}>${hl(t, q)}</div><div class="sl">${T(it.anchor ? 'تنطيط للقسم' : 'فتح المحاضرة')}</div>`;
       a.onclick = (e) => { e.preventDefault(); location.hash = '#/c/' + it.cid + '/' + it.lid; if (it.anchor) setTimeout(() => { const t = document.getElementById(it.anchor); if (t) t.scrollIntoView({ block: 'start' }); }, 220); };
       out.appendChild(a);
     });
@@ -831,13 +897,13 @@ function renderSettings() {
   app.appendChild(el('h1', '', tr('settings')));
 
   const th = el('div', 'row');
-  th.innerHTML = `<div style="flex:1"><div class="rl">الوضع الليلي</div><div class="rd">خلفية غامقة مريحة للعين بالليل</div></div><button class="sw ${LS.get('theme', 'light') === 'dark' ? 'on' : ''}" aria-label="الوضع الليلي"></button>`;
+  th.innerHTML = `<div style="flex:1"><div class="rl">${T('الوضع الليلي')}</div><div class="rd">${T('خلفية غامقة مريحة للعين بالليل')}</div></div><button class="sw ${LS.get('theme', 'light') === 'dark' ? 'on' : ''}" aria-label="${T('الوضع الليلي')}"></button>`;
   const sw = th.querySelector('.sw');
   sw.onclick = () => { const on = !sw.classList.contains('on'); sw.classList.toggle('on', on); setTheme(on ? 'dark' : 'light'); };
   app.appendChild(th);
 
   const fsr = el('div', 'row');
-  fsr.innerHTML = `<div style="flex:1"><div class="rl">حجم الخط</div><div class="rd">كبير كفاية للقراية على الموبايل</div></div><div class="seg"><button data-v="s">صغير</button><button data-v="n">عادي</button><button data-v="l">كبير</button></div>`;
+  fsr.innerHTML = `<div style="flex:1"><div class="rl">${T('حجم الخط')}</div><div class="rd">${T('كبير كفاية للقراية على الموبايل')}</div></div><div class="seg"><button data-v="s">${T('صغير')}</button><button data-v="n">${T('عادي')}</button><button data-v="l">${T('كبير')}</button></div>`;
   const cur = LS.get('fs', 'n');
   fsr.querySelectorAll('.seg button').forEach(b => {
     if (b.dataset.v === cur) b.classList.add('on');
@@ -902,7 +968,7 @@ function jump(list) {
   list.forEach(([id, label]) => { const a = el('a', 'chip', label); a.href = '#' + id; a.onclick = (e) => { e.preventDefault(); const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; box.appendChild(a); });
   return box;
 }
-function sec_head(id, text) { const d = el('div', 'kicker', text); d.id = id; d.style.scrollMarginTop = '70px'; return d; }
+function sec_head(id, text) { const d = el('div', 'kicker', T(text)); d.id = id; d.style.scrollMarginTop = '70px'; return d; }
 
 /* ============ today plan ============ */
 function todayPlan(cid) {
@@ -912,15 +978,15 @@ function todayPlan(cid) {
   const c = best ? best.c : ready[0];
   const items = [];
   const next = (c.lectures || []).find(L => !done[L.id]);
-  if (next) items.push({ t: `محاضرة ${arN(next.n)}: ${next.title}`, m: 25, h: `#/c/${c.id}/${next.id}` });
+  if (next) items.push({ t: (LANG === 'en' ? 'Lecture ' : 'محاضرة ') + arN(next.n) + ': ' + (LANG === 'en' ? (next.en || next.title) : next.title), m: 25, h: `#/c/${c.id}/${next.id}` });
   const due = wrongDue().length;
-  if (due) items.push({ t: `راجعي ${cntQ(due)} غلط`, m: Math.min(20, 5 * due), h: '#/mistakes' });
-  if (!items.length) items.push({ t: 'كمّلي محاضرة أو اعملي امتحان سريع', m: 15, h: `#/c/${c.id}` });
+  if (due) items.push({ t: (LANG === 'en' ? 'Review ' : 'راجعي ') + cntQ(due) + (LANG === 'en' ? ' you got wrong' : ' غلط'), m: Math.min(20, 5 * due), h: '#/mistakes' });
+  if (!items.length) items.push({ t: T('كمّلي محاضرة أو اعملي امتحان سريع'), m: 15, h: `#/c/${c.id}` });
   const mins = items.reduce((a, b) => a + b.m, 0);
   const box = el('div', 'today');
-  box.innerHTML = `<div class="tk">خطة النهاردة${best ? ' · فاضل ' + cntD(best.left) + ' للامتحان' : ''}</div>` +
-    items.map(i => `<a class="trow" href="${i.h}"><span>${i.t}</span><span class="tm">${arN(i.m)} د</span></a>`).join('') +
-    `<div class="ttot">المجموع ${arN(mins)} دقيقة</div>`;
+  box.innerHTML = `<div class="tk">${T('خطة النهاردة')}${best ? (LANG === 'en' ? ' · ' + cntD(best.left) + ' left' : ' · فاضل ' + cntD(best.left) + ' للامتحان') : ''}</div>` +
+    items.map(i => `<a class="trow" href="${i.h}"><span>${i.t}</span><span class="tm">${arN(i.m)} ${T('د')}</span></a>`).join('') +
+    `<div class="ttot">${T('المجموع')} ${arN(mins)} ${T('دقيقة')}</div>`;
   return box;
 }
 
@@ -936,36 +1002,34 @@ function renderHome() {
   const tools = el('div', 'grid');
   [['#/c/mol/exam', 'exam', 'وضع الامتحان', 'بمؤقت وتصحيح ودرجة'],
    ['#/c/mol/mid', 'mid', 'بنك الميدتيرم', 'أسئلة الميدتيرم محلولة'],
-   ['#/c/mol/cards', 'cards', 'كروت المصطلحات', 'اقلب الكارت واختبر نفسك'],
-   ['#/c/mol/plan', 'plan', 'خطة المراجعة', 'كل محاضرة ٣ مرات'],
+   ['#/c/mol/cards', 'cards', 'كروت المصطلحات', ''],
+   ['#/c/mol/plan', 'plan', 'خطة المراجعة', ''],
    ['#/mistakes', 'exam', 'أخطائي', 'الأسئلة اللي غلطتي فيها'],
    ['#/dict', 'cards', 'القاموس', 'كل المصطلحات عربي وإنجليزي'],
    ['#/c/mol/top', 'top', 'أهم ١٠ نقط', 'ورقة قبل الامتحان']].forEach(([h, i, t, s]) => {
     const a = el('a', 'course-card'); a.href = h;
     a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
-      <div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+      <div style="flex:1"><div class="t">${T(t)}</div><div class="s">${T(s)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
     tools.appendChild(a);
   });
   app.appendChild(tools);
-  app.appendChild(el('div', 'note', '<b>طريقة الشغل:</b> اقرأي الخلاصة، بعدها النقط الصفراء (دي اللي بتتسأل)، بعدها حلّي الأربع صيغ بنفسك قبل ما تفتحي الجواب. آخر حاجة جرّبي وضع الامتحان من غير ما تبصّي.'));
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
-  tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(T => {
-    const label = Y.n ? `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(T.n)}` : P.ar;
+  tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(TM => {
+    const label = Y.n ? (LANG === 'en' ? `${P.en || P.ar} level ${arN(Y.n)} Semester ${arN(T.n)}` : `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(TM.n)}`) : (LANG === 'en' ? (P.en || P.ar) : P.ar);
     app.appendChild(el('div', 'kicker', label));
     const g = el('div', 'grid');
-    (T.courseIds || []).forEach(id => {
+    (TM.courseIds || []).forEach(id => {
       const c = course(id); if (!c) return;
       const a2 = el('a', 'course-card' + (c.ready ? '' : ' locked'));
       a2.href = c.ready ? `#/c/${c.id}` : '#/';
       a2.innerHTML = `<div class="dot" style="background:${c.color}">${c.badge}</div>
-      <div style="flex:1;min-width:0"><div class="t">${c.name || c.ar}</div>
-      <div class="s">${c.name}${c.ready ? ` · ${cntL((c.lectures || []).length)}` + ((c.sections || []).length ? ` · ${cntS((c.sections || []).length)}` : '') : ''}</div></div>
-      ${c.ready ? '<div style="color:#b8c0d4;font-size:22px">‹</div>' : '<span class="pill gray">قريب</span>'}`;
+      <div style="flex:1;min-width:0"><div class="t">${LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)}</div>
+      <div class="s">${LANG === 'en' ? (c.ar || '') : (c.name || '')}${c.ready ? ` · ${cntL((c.lectures || []).length)}` + ((c.sections || []).length ? ` · ${cntS((c.sections || []).length)}` : '') : ''}</div></div>
+      ${c.ready ? '<div style="color:#b8c0d4;font-size:22px">‹</div>' : `<span class="pill gray">${T('قريب')}</span>`}`;
       g.appendChild(a2);
     });
     app.appendChild(g);
   })));
-  app.appendChild(el('div', 'foot', 'شغال من غير نت · اعمليله Add to Home Screen'));
 }
 
 /* ============ course shell (side tabs) ============ */
@@ -997,14 +1061,14 @@ function courseShell(cid, active, title, back) {
 function renderCourse(cid, tab) {
   const c = course(cid);
   if (!c || !c.ready) { location.hash = '#/'; return; }
-  const app = courseShell(cid, tab || 'lec', c.name || c.ar, '#/');
-  app.appendChild(el('h1', '', c.name || c.ar));
-  app.appendChild(el('div', 'muted small', `${c.name} · ${c.code || ''}<br>${c.teacher || ''}`));
+  const app = courseShell(cid, tab || 'lec', LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name), '#/');
+  app.appendChild(el('h1', '', LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)));
+  app.appendChild(el('div', 'muted small', `${LANG === 'en' ? (c.ar || c.name) : c.name} · ${c.code || ''}<br>${c.teacher || ''}`));
 
   const list = tab === 'sec' ? (c.sections || []) : (c.lectures || []);
   list.forEach(x => {
     const a = el('a', 'item'); a.href = `#/c/${cid}/${x.id}`;
-    const d = done[x.id] ? '<span class="pill green">تم</span>' : '<div style="color:#b8c0d4;font-size:22px">‹</div>';
+    const d = done[x.id] ? '<span class="pill green">' + T('تم') + '</span>' : '<div style="color:#b8c0d4;font-size:22px">‹</div>';
     a.innerHTML = `<div class="num">${x.n}</div><div style="flex:1;min-width:0">
       <div class="tt">${x.en || x.title}</div>${x.en && x.title ? `<div class="en">${x.title}</div>` : ''}
       <div class="meta">${x.takeaway || ''}</div></div>${d}`;
@@ -1022,13 +1086,13 @@ function audioBlock(id) {
     const dur = (window.AUDIO_DUR || {})[id];
     const mm = dur ? Math.floor(dur / 60) : 0, ss = dur ? Math.round(dur % 60) : 0;
     const dstr = dur ? arN(mm + ':' + String(ss).padStart(2, '0')) : '';
-    box.innerHTML = `<div class="audio-head"><span class="aico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">اسمعي المحاضرة</div><div class="s">صوت بيشرح ويقولك على نقط الامتحان${dstr ? ' · ' + dstr : ''}</div></div></div>`;
+    box.innerHTML = `<div class="audio-head"><span class="aico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">${T('اسمعي المحاضرة')}</div><div class="s">${T('صوت بيشرح ويقولك على نقط الامتحان')}${dstr ? ' · ' + dstr : ''}</div></div></div>`;
     const au = document.createElement('audio');
     au.controls = true; au.preload = 'metadata'; au.setAttribute('playsinline', ''); au.src = src;
     box.appendChild(au);
     return box;
   }
-  box.innerHTML = `<div class="audio-head"><span class="aico" style="background:#c7d0e6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">الصوت بيتسجل</div><div class="s">هيتضاف هنا لما يخلص</div></div></div>`;
+  box.innerHTML = `<div class="audio-head"><span class="aico" style="background:#c7d0e6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><div class="t">${T('الصوت بيتسجل')}</div><div class="s">${T('هيتضاف هنا لما يخلص')}</div></div></div>`;
   return box;
 }
 
@@ -1037,8 +1101,8 @@ function mcqCard(x, k) {
   const box = el('div', 'mcq');
   box.innerHTML = `<div class="stem">${k + 1}. ${x.q}</div>
     <ul class="opts">${x.opts.map((o, j) => `<li>${String.fromCharCode(65 + j)}. ${o}</li>`).join('')}</ul>
-    <button class="reveal">إظهار الإجابة</button>
-    <div class="why"><b>الإجابة: ${String.fromCharCode(65 + x.ans)}</b>${x.why ? ' — ' + x.why : ''}</div>`;
+    <button class="reveal">${T('إظهار الإجابة')}</button>
+    <div class="why"><b>${T('الإجابة: ')}${String.fromCharCode(65 + x.ans)}</b>${x.why ? ' — ' + x.why : ''}</div>`;
   const btn = $('.reveal', box), why = $('.why', box), lis = $$('.opts li', box);
   btn.onclick = () => { why.classList.add('show'); lis[x.ans].classList.add('ok'); btn.style.display = 'none'; };
   return box;
@@ -1046,14 +1110,14 @@ function mcqCard(x, k) {
 function qaCard(q, k) {
   const d = el('details', 'qa');
   d.innerHTML = `<summary><span class="qnum2">${k + 1}</span><span class="qq" dir="ltr">${q.q}</span><span class="arrow">▼</span></summary>
-    <div class="qa-body"><div class="ans-en">${q.a}</div>${q.ar ? `<div class="ans-ar"><b>بالعربي:</b> ${q.ar}</div>` : ''}</div>`;
+    <div class="qa-body"><div class="ans-en">${q.a}</div>${q.ar ? `<div class="ans-ar"><b>${T('بالعربي:')}</b> ${q.ar}</div>` : ''}</div>`;
   return d;
 }
 function essayCard(E) {
   const box = el('div', 'essay');
   box.innerHTML = `<div class="eq">${E.q}</div>${E.en ? `<div class="eqen">${E.en}</div>` : ''}
-    ${E.plan && E.plan.length ? `<div style="font-size:12.5px;font-weight:800;color:#6b46e5;letter-spacing:.3px;margin:8px 0 2px">خطة الإجابة</div><ol>${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
-    <div class="model"><div class="lbl">${E.modelAr ? 'بالعربي: ' + E.modelAr : 'نموذج الإجابة'}</div>
+    ${E.plan && E.plan.length ? `<div style="font-size:12.5px;font-weight:800;color:#6b46e5;letter-spacing:.3px;margin:8px 0 2px">${T('خطة الإجابة')}</div><ol>${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
+    <div class="model"><div class="lbl">${E.modelAr ? T('بالعربي: ') + E.modelAr : T('نموذج الإجابة')}</div>
       <div class="en">${E.modelEn || ''}</div></div>`;
   return box;
 }
@@ -1081,13 +1145,13 @@ function renderLecture(cid, lid) {
   const c = course(cid), L = lec(cid, lid);
   if (!L) { location.hash = `#/c/${cid}`; return; }
   const arr = c.lectures, i = arr.indexOf(L);
-  setTop(`محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
+  setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('div', 'muted small', `${c.name || c.ar} · محاضرة ${arN(L.n)}`));
+  app.appendChild(el('div', 'muted small', `${LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)} · ${T('محاضرة')} ${arN(L.n)}`));
   app.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${L.en || L.title}</span>`));
   if (L.en) app.appendChild(el('div', 'muted', `<div style="font-size:14px;line-height:1.6">${L.title}</div>`));
   app.appendChild(audioBlock(cid + '-' + L.id));
-  if (L.takeaway) app.appendChild(el('div', 'takeaway', `الفكرة في سطر: ${L.takeaway}`));
+  if (L.takeaway) app.appendChild(el('div', 'takeaway', `${T('الفكرة في سطر: ')}${L.takeaway}`));
 
   app.appendChild(jump([['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-mem', 'حفظ سريع'], ['s-qa', 'الأسئلة'], ['s-essay', 'المقالي'], ['s-mm', 'خريطة'], ['s-top', 'أهم ١٠']]));
 
@@ -1105,7 +1169,7 @@ function renderLecture(cid, lid) {
   if (L.pdf && L.pdf.url) {
     const pa = el('a', 'pdflink');
     pa.href = L.pdf.url; pa.target = '_blank'; pa.rel = 'noopener';
-    pa.innerHTML = `<span class="pico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span><b>ملف المحاضرة (PDF)</b><span class="ps">${L.pdf.name} · بيفتح في درايف</span></span>`;
+    pa.innerHTML = `<span class="pico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span><b>${T('ملف المحاضرة (PDF)')}</b><span class="ps">${L.pdf.name} · ${T('بيفتح في درايف')}</span></span>`;
     app.appendChild(pa);
   }
   if (L.videos && L.videos.length) {
@@ -1144,7 +1208,7 @@ function renderLecture(cid, lid) {
     });
     btn.onclick = () => {
       const on = wrap.classList.toggle('hide-en');
-      btn.textContent = on ? 'اكشفي الإنجليزي' : 'غطي الإنجليزي وأنا أسأل نفسي';
+      btn.textContent = on ? T('اكشفي الإنجليزي') : T('غطي الإنجليزي وأنا أسأل نفسي');
     };
     wrap.appendChild(btn); wrap.appendChild(box);
     app.appendChild(wrap);
@@ -1159,7 +1223,7 @@ function renderLecture(cid, lid) {
       if (p.q) {
         d.innerHTML = `<div class="pt-q"><span class="ptnum">${k + 1}</span><span dir="ltr">${p.q}</span></div>
           <div class="pt-a" dir="ltr">${p.a}</div>
-          <div class="pt-ar"><b>بالعربي:</b> ${p.ar || p.t}</div>`;
+          <div class="pt-ar"><b>${T('بالعربي:')}</b> ${p.ar || p.t}</div>`;
       } else {
         d.innerHTML = `<div class="pt-ar"><b>${p.t}</b></div>${p.how ? `<div class="how">${p.how}</div>` : ''}`;
       }
@@ -1172,8 +1236,8 @@ function renderLecture(cid, lid) {
     L.cause.forEach(x => {
       const d = el('div', 'cause');
       d.innerHTML = `<div class="c-what">${x.what}</div>
-        <div class="c-row"><span class="c-lbl">ليه؟</span>${x.why}</div>
-        <div class="c-row"><span class="c-lbl res">يعني إيه؟</span>${x.result}</div>`;
+        <div class="c-row"><span class="c-lbl">${T('ليه؟')}</span>${x.why}</div>
+        <div class="c-row"><span class="c-lbl res">${T('يعني إيه؟')}</span>${x.result}</div>`;
       app.appendChild(d);
     });
   }
@@ -1212,8 +1276,8 @@ function renderLecture(cid, lid) {
     L.tf.forEach((x, k) => {
       const box = el('div', 'mcq');
       box.innerHTML = `<div class="stem" style="font-family:inherit;direction:rtl;text-align:right">${k + 1}. ${x.q}</div>
-        <div class="tfrow"><button class="tfb" data-v="1">صح</button><button class="tfb" data-v="0">غلط</button></div>
-        <div class="why"><b>الإجابة: ${x.ans ? 'صح' : 'غلط'}</b>${x.why ? ' — ' + x.why : ''}</div>`;
+        <div class="tfrow"><button class="tfb" data-v="1">${T('صح')}</button><button class="tfb" data-v="0">${T('غلط')}</button></div>
+        <div class="why"><b>${T('الإجابة: ')}${x.ans ? T('صح') : T('غلط')}</b>${x.why ? ' — ' + x.why : ''}</div>`;
       $$('.tfb', box).forEach(b => b.onclick = () => {
         const ok = (b.dataset.v === '1') === !!x.ans;
         b.style.background = ok ? '#e6f7f1' : '#fdf0f0';
@@ -1255,7 +1319,7 @@ function renderLecture(cid, lid) {
   const db = el('button', 'btn ' + (isDone(L.id) ? 'done' : 'ghost'), isDone(L.id) ? '✓ خلصتها' : 'علّمي إنك خلصتيها');
   db.style.width = '100%'; db.style.marginTop = '6px'; db.onclick = () => toggleDone(L.id);
   app.appendChild(db);
-  app.appendChild(el('div', 'foot', `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
+  app.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
 }
 
 /* ============ section ============ */
@@ -1263,12 +1327,12 @@ function renderSection(cid, sid) {
   const c = course(cid), S = sec(cid, sid);
   if (!S) { location.hash = `#/c/${cid}/sec`; return; }
   const arr = c.sections, i = arr.indexOf(S);
-  setTop(`سكشن ${S.n}`, `#/c/${cid}/sec`); setTabs('#/');
+  setTop(LANG === 'en' ? 'Section ' + arN(S.n) : `سكشن ${S.n}`, `#/c/${cid}/sec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('div', 'muted small', `${c.name || c.ar} · سكشن ${S.n}`));
+  app.appendChild(el('div', 'muted small', `${LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name)} · ${T('سكشن')} ${arN(S.n)}`));
   app.appendChild(el('h1', '', S.title));
   if (S.en) app.appendChild(el('div', 'muted', `<div style="direction:ltr;text-align:left;font-family:Georgia,serif;font-size:14.5px">${S.en}</div>`));
-  if (S.takeaway) app.appendChild(el('div', 'takeaway', `الفكرة في سطر: ${S.takeaway}`));
+  if (S.takeaway) app.appendChild(el('div', 'takeaway', `${T('الفكرة في سطر: ')}${S.takeaway}`));
   app.appendChild(jump([['s-kw', 'مصطلحات'], ['s-sum', 'الخلاصة'], ['s-pt', 'اللي بيتسأل'], ['s-qa', 'أسئلة'], ['s-q4', 'تدريب'], ['s-mm', 'خريطة'], ['s-top', 'أهم نقط']]));
 
   if (S.keywords && S.keywords.length) {
@@ -1285,12 +1349,12 @@ function renderSection(cid, sid) {
   if (S.points && S.points.length) {
     app.appendChild(sec_head('s-pt', 'اللي بيتسأل في العملي'));
     const ul = el('ul', 'points');
-    S.points.forEach(p => ul.appendChild(el('li', '', `<b>${p.t}</b>${p.how ? `<div class="how">بيتسأل إزاي: ${p.how}</div>` : ''}`)));
+    S.points.forEach(p => ul.appendChild(el('li', '', `<b>${p.t}</b>${p.how ? `<div class="how">${T('بيتسأل إزاي: ')}${p.how}</div>` : ''}`)));
     app.appendChild(ul);
   }
   if (S.cause && S.cause.length) {
     app.appendChild(el('div', 'kicker', 'سبب ونتيجة'));
-    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-row"><span class="c-lbl">ليه؟</span>${x.why}</div><div class="c-row"><span class="c-lbl res">يعني إيه؟</span>${x.result}</div>`; app.appendChild(d); });
+    S.cause.forEach(x => { const d = el('div', 'cause'); d.innerHTML = `<div class="c-what">${x.what}</div><div class="c-row"><span class="c-lbl">${T('ليه؟')}</span>${x.why}</div><div class="c-row"><span class="c-lbl res">${T('يعني إيه؟')}</span>${x.result}</div>`; app.appendChild(d); });
   }
   if (S.mistakes && S.mistakes.length) {
     app.appendChild(el('div', 'kicker', 'أخطاء شائعة'));
@@ -1306,8 +1370,8 @@ function renderSection(cid, sid) {
     (S.tf || []).forEach((x, k) => {
       const box = el('div', 'mcq');
       box.innerHTML = `<div class="stem" style="font-family:inherit;direction:rtl;text-align:right">${k + 1}. ${x.q}</div>
-        <div class="tfrow"><button class="tfb" data-v="1">صح</button><button class="tfb" data-v="0">غلط</button></div>
-        <div class="why"><b>الإجابة: ${x.ans ? 'صح' : 'غلط'}</b>${x.why ? ' — ' + x.why : ''}</div>`;
+        <div class="tfrow"><button class="tfb" data-v="1">${T('صح')}</button><button class="tfb" data-v="0">${T('غلط')}</button></div>
+        <div class="why"><b>${T('الإجابة: ')}${x.ans ? T('صح') : T('غلط')}</b>${x.why ? ' — ' + x.why : ''}</div>`;
       $$('.tfb', box).forEach(b => b.onclick = () => {
         const ok = (b.dataset.v === '1') === !!x.ans;
         b.style.background = ok ? '#e6f7f1' : '#fdf0f0';
@@ -1335,7 +1399,7 @@ function renderSection(cid, sid) {
   const db = el('button', 'btn ' + (isDone(S.id) ? 'done' : 'ghost'), isDone(S.id) ? '✓ خلصتها' : 'علّمي إنك خلصتيها');
   db.style.width = '100%'; db.style.marginTop = '6px'; db.onclick = () => toggleDone(S.id);
   app.appendChild(db);
-  app.appendChild(el('div', 'foot', `سكشن ${arN(S.n)} من ${arN(arr.length)}`));
+  app.appendChild(el('div', 'foot', LANG === 'en' ? `Section ${arN(S.n)} of ${arN(arr.length)}` : `سكشن ${arN(S.n)} من ${arN(arr.length)}`));
 }
 
 /* ============ exam mode ============ */
@@ -1360,8 +1424,8 @@ function renderExam(cid, kind) {
     EXAM = { cid, kind, qs: bank, ans: {}, finished: false, left: bank.length * 90, timer: null };
   }
   if (!EXAM.finished) {
-    app.appendChild(el('h1', '', kind === 'mid' ? 'امتحان الميدتيرم' : 'امتحان تجريبي'));
-    app.appendChild(el('div', 'muted small', `${cntQ(EXAM.qs.length)} · ${arN(Math.round(EXAM.left / 60))} دقيقة · اختر الإجابة وبعدين سلّم.`));
+    app.appendChild(el('h1', '', kind === 'mid' ? T('امتحان الميدتيرم') : T('امتحان تجريبي')));
+    app.appendChild(el('div', 'muted small', `${cntQ(EXAM.qs.length)} · ${arN(Math.round(EXAM.left / 60))} ${T('دقيقة')} · ${T('اختر الإجابة وبعدين سلّم.')}`));
     const t = el('div', 'timer', `<span>⏱</span> <b id="tleft"></b>`);
     app.appendChild(t);
     const fmt = s => arN(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
@@ -1380,8 +1444,7 @@ function renderExam(cid, kind) {
     sb.style.width = '100%'; sb.style.marginTop = '14px';
     sb.onclick = () => { clearInterval(EXAM.timer); finishExam(); };
     app.appendChild(sb);
-    app.appendChild(el('div', 'foot', 'الوقت بيعدّ لوحده، زي الامتحان'));
-    return;
+      return;
   }
   // results
   let right = 0;
@@ -1389,14 +1452,14 @@ function renderExam(cid, kind) {
   const pct = Math.round(right / EXAM.qs.length * 100);
   app.appendChild(el('h1', '', 'النتيجة'));
   app.appendChild(el('div', 'score', `<div class="big">${arN(right)} / ${arN(EXAM.qs.length)}</div><div class="pct">${arN(pct)}%</div>`));
-  app.appendChild(el('div', 'note', pct >= 80 ? 'ممتاز. راجعي بس اللي غلطتي فيه.' : pct >= 60 ? 'كويس، بس فيه نقط محتاجة مراجعة. شوفي تحت.' : 'محتاجة ترجعي للخلاصة والنقط الصفراء تاني، بعدين أعيدي الامتحان.'));
+  app.appendChild(el('div', 'note', pct >= 80 ? T('ممتاز.') : pct >= 60 ? T('كويس.') : T('محتاجة مراجعة.')));
   EXAM.qs.forEach((q, k) => {
     const ok = EXAM.ans[k] === q.ans;
     if (ok) wrongRight(EXAM.cid, q); else wrongRecord(EXAM.cid, q);
     const box = el('div', 'mcq' + (ok ? '' : ' bad'));
     box.innerHTML = `<div class="stem">${k + 1}. ${q.q}</div>
       <ul class="opts">${q.opts.map((o, j) => `<li class="${j === q.ans ? 'ok' : (EXAM.ans[k] === j ? 'no' : '')}">${String.fromCharCode(65 + j)}. ${o}</li>`).join('')}</ul>
-      <div class="why show">${ok ? '✓ صح' : `✗ إجابتك: ${EXAM.ans[k] == null ? 'مفيش' : String.fromCharCode(65 + EXAM.ans[k])}`} — <b>الصح: ${String.fromCharCode(65 + q.ans)}</b>${q.why ? '. ' + q.why : ''}</div>`;
+      <div class="why show">${ok ? T('✓ صح') : T('✗ إجابتك: ') + (EXAM.ans[k] == null ? T('مفيش') : String.fromCharCode(65 + EXAM.ans[k]))} — <b>${T('الصح: ')}${String.fromCharCode(65 + q.ans)}</b>${q.why ? '. ' + q.why : ''}</div>`;
     app.appendChild(box);
   });
   const again = el('button', 'btn', 'امتحان تاني'); again.style.width = '100%';
@@ -1411,15 +1474,15 @@ function renderCards(cid) {
   const app = courseShell(cid, 'cards', tr('cardsTitle'), `#/c/${cid}`);
   const deck = [];
   (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => deck.push({ ...k, lec: L.n })));
-  (c.sections || []).forEach(S => (S.keywords || []).forEach(k => deck.push({ ...k, lec: 'س' + S.n })));
+  (c.sections || []).forEach(S => (S.keywords || []).forEach(k => deck.push({ ...k, lec: (LANG === 'en' ? 'S' : 'س') + arN(S.n) })));
   if (!deck.length) { app.appendChild(el('div', 'empty', 'لسه مفيش كروت')); return; }
   if (!CARD || CARD.cid !== cid) CARD = { cid, i: 0, show: false };
   const k = deck[CARD.i % deck.length];
   app.appendChild(el('h1', '', 'كروت المصطلحات'));
-  app.appendChild(el('div', 'muted small', `${arN(CARD.i + 1)} من ${arN(deck.length)} · محاضرة ${arN(k.lec)}`));
+  app.appendChild(el('div', 'muted small', LANG === 'en' ? `${arN(CARD.i + 1)} of ${arN(deck.length)} · Lecture ${arN(k.lec)}` : `${arN(CARD.i + 1)} من ${arN(deck.length)} · محاضرة ${arN(k.lec)}`));
   const card = el('div', 'flash');
   card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
-  card.setAttribute('aria-label', 'اقلب الكارت');
+  card.setAttribute('aria-label', T('اقلب الكارت'));
   const paint = () => { card.innerHTML = CARD.show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div>`; card.classList.toggle('flipped', CARD.show); };
   paint();
   const flip = () => { CARD.show = !CARD.show; paint(); };
@@ -1437,17 +1500,17 @@ function renderCards(cid) {
 function renderPlan(cid) {
   const c = course(cid);
   const app = courseShell(cid, 'plan', tr('planTitle'), `#/c/${cid}`);
-  app.appendChild(el('h1', '', 'خطة المراجعة — ٣ مرات'));
+  app.appendChild(el('h1', '', T('خطة المراجعة')));
   app.appendChild(todayPlan(cid));
   app.appendChild(campBlock(cid));
-  const passes = ['١', '٢', '٣'];
+  const passes = [1, 2, 3];
   (c.lectures || []).forEach(L => {
     const row = el('div', 'plan-row');
     row.innerHTML = `<div style="flex:1"><div class="tt">${L.n}. ${L.en || L.title}</div></div>`;
     const bs = el('div', 'plan-btns');
     passes.forEach(p => {
       const key = L.id + 'p' + p;
-      const b = el('button', 'pb' + (plan[key] ? ' on' : ''), p);
+      const b = el('button', 'pb' + (plan[key] ? ' on' : ''), arN(p));
       b.onclick = () => { plan[key] = !plan[key]; LS.set('plan', plan); route(); };
       bs.appendChild(b);
     });
@@ -1456,7 +1519,7 @@ function renderPlan(cid) {
   });
   const n = (c.lectures || []).length * 3;
   const d = Object.keys(plan).filter(k => plan[k]).length;
-  app.appendChild(el('div', 'foot', `خلصتي ${arN(d)} من ${arN(n)} مرة`));
+  app.appendChild(el('div', 'foot', LANG === 'en' ? `Done ${arN(d)} of ${arN(n)}` : `خلصتي ${arN(d)} من ${arN(n)} مرة`));
 }
 
 
@@ -1496,7 +1559,7 @@ function newsBlock() {
   UNI_LINKS.forEach(x => {
     const a = el('a', 'unilink');
     a.href = x.u; a.target = '_blank'; a.rel = 'noopener';
-    a.innerHTML = `<span>${x.t}</span><span class="ext">↗</span>`;
+    a.innerHTML = `<span>${T(x.t)}</span><span class="ext">↗</span>`;
     lk.appendChild(a);
   });
   box.appendChild(lk);
@@ -1521,7 +1584,8 @@ function campBlock(cid) {
   const box = el('div', 'camp');
   const cur = examDate(cid);
   box.appendChild(el('div', 'kicker', 'معسكر المادة'));
-  const lbl = el('div', 'camplbl', cur ? 'امتحان ' + (c.name || c.ar) + ': ' + cur : 'حددي تاريخ امتحان ' + (c.name || c.ar) + ' (اختياري)');
+  const nm = LANG === 'en' ? (c.name || c.ar) : (c.ar || c.name);
+  const lbl = el('div', 'camplbl', cur ? (LANG === 'en' ? 'Exam ' : 'امتحان ') + nm + ': ' + cur : (LANG === 'en' ? 'Set exam date for ' + nm + ' (optional)' : 'حددي تاريخ امتحان ' + nm + ' (اختياري)'));
   box.appendChild(lbl);
   const inp = document.createElement('input');
   inp.type = 'date'; inp.className = 'cinput'; inp.value = cur;
@@ -1532,7 +1596,7 @@ function campBlock(cid) {
   const total = lecs.length;
   const pct = total ? Math.round(doneN * 100 / total) : 0;
   const pw = el('div', 'pwrap');
-  pw.innerHTML = `<div class="ptop"><span>خلصتي ${arN(doneN)} من ${cntL(total)}</span><span>${arN(pct)}٪</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
+  pw.innerHTML = `<div class="ptop"><span>${LANG === 'en' ? 'Done ' + arN(doneN) + ' of ' : 'خلصتي ' + arN(doneN) + ' من '}${cntL(total)}</span><span>${arN(pct)}${LANG === 'en' ? '%' : '٪'}</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
   box.appendChild(pw);
 
   const left = dayDiff(todayISO(), cur);
@@ -1540,16 +1604,16 @@ function campBlock(cid) {
   if (left < 0) { box.appendChild(el('div', 'note warn', 'تاريخ الامتحان عدّى. غيّريه لو لسه قدامك امتحان.')); return box; }
   const remaining = lecs.filter(L => !done[L.id]);
   const days = Math.max(left, 1);
-  if (!remaining.length) { box.appendChild(el('div', 'note', 'خلصتي كل المحاضرات. راجعي الكروت وأهم ١٠.')); return box; }
+  if (!remaining.length) { box.appendChild(el('div', 'note', 'خلصتي كل المحاضرات.')); return box; }
   const per = Math.ceil(remaining.length / days);
   const list = el('div', 'daylist');
   for (let i = 0; i < days && i < 40; i++) {
     const chunk = remaining.slice(i * per, (i + 1) * per);
     if (!chunk.length) break;
     const dt = new Date(todayISO() + 'T00:00:00'); dt.setDate(dt.getDate() + i);
-    const dstr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    const dstr = dt.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' });
     const row = el('div', 'dayrow');
-    row.innerHTML = `<div class="dnum">${i === 0 ? 'النهاردة' : i === 1 ? 'بكرة' : 'يوم ' + arN(i + 1)}<span class="ddate">${dstr}</span></div><div class="dwhat">${chunk.map(L => `<a href="#/c/${cid}/${L.id}">محاضرة ${arN(L.n)}</a>`).join('، ')}</div>`;
+    row.innerHTML = `<div class="dnum">${i === 0 ? T('النهاردة') : i === 1 ? T('بكرة') : (LANG === 'en' ? 'Day ' : 'يوم ') + arN(i + 1)}<span class="ddate">${dstr}</span></div><div class="dwhat">${chunk.map(L => `<a href="#/c/${cid}/${L.id}">${T('محاضرة')} ${arN(L.n)}</a>`).join(LANG === 'en' ? ', ' : '، ')}</div>`;
     list.appendChild(row);
   }
   box.appendChild(list);
@@ -1561,7 +1625,6 @@ function renderTop(cid) {
   const c = course(cid);
   const app = courseShell(cid, 'top', tr('topTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'ورقة أهم ١٠ نقط قبل الامتحان'));
-  app.appendChild(el('div', 'muted small', 'اقرأيها في آخر ساعة قبل الامتحان.'));
   (c.lectures || []).forEach(L => {
     if (!L.top10) return;
     app.appendChild(el('h3', '', `${L.n}. ${L.en || L.title}`));
@@ -1582,7 +1645,7 @@ function renderGuide() {
   const app = $('#app'); app.innerHTML = '';
   app.appendChild(newsBlock());
   const des = el('div', 'note');
-  des.innerHTML = '<b>تصميم التطبيق:</b> هاجر صالح إبراهيم أبو المعاطي<br><span style="color:var(--muted)">الفكرة والتصميم وترتيب المحتوى.</span>';
+  des.innerHTML = '<b>' + T('تصميم التطبيق:') + '</b> هاجر صالح إبراهيم أبو المعاطي<br><span style="color:var(--muted)">' + T('الفكرة والتصميم وترتيب المحتوى.') + '</span>';
   app.appendChild(des);
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
 }
@@ -1595,39 +1658,31 @@ function dictTerms() {
 }
 let DICT_C = null;
 function renderDict() {
-  setTop('القاموس', '#/'); setTabs('');
+  setTop(T('القاموس'), '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', 'القاموس'));
-  if (!DICT_C) {
-    app.appendChild(el('div', 'muted small', 'اختاري المادة الأول، وبعدين ابحثي في مصطلحاتها.'));
-    const g = el('div', 'grid');
-    DB.courses.forEach(c => {
-      const a = el('a', 'course-card');
-      a.href = '#/dict';
-      a.innerHTML = `<div class="dot" style="background:${c.color}">${c.badge}</div><div style="flex:1;min-width:0"><div class="t">${c.name || c.ar}</div><div class="s">${c.name}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
-      a.onclick = (e) => { e.preventDefault(); DICT_C = c.id; route(); };
-      g.appendChild(a);
-    });
-    app.appendChild(g);
-    return;
-  }
-  const c = course(DICT_C);
+  app.appendChild(el('h1', '', T('القاموس')));
+  const cur = course(DICT_C) || DB.courses[0];
+  DICT_C = cur.id;
+  const bar = el('div', 'dictchips');
+  DB.courses.forEach(c => {
+    const b = el('button', 'chip' + (c.id === cur.id ? ' on' : ''), c.name);
+    b.onclick = () => { DICT_C = c.id; route(); };
+    bar.appendChild(b);
+  });
+  app.appendChild(bar);
   const all = [];
-  (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => all.push({ en: k.en, ar: k.ar, n: L.n })));
-  const back = el('button', 'btn ghost', '‹ مادة تانية');
-  back.style.marginBottom = '10px';
-  back.onclick = () => { DICT_C = null; route(); };
-  app.appendChild(back);
-  app.appendChild(el('div', 'muted small', `${c.name || c.ar} · ${cntT(all.length)} · بحث فوري · شغال من غير نت`));
+  (cur.lectures || []).forEach(L => (L.keywords || []).forEach(k => all.push({ en: k.en, ar: k.ar, n: L.n })));
   const inp = document.createElement('input');
-  inp.className = 'sinput'; inp.placeholder = 'اكتبي كلمة عربي أو إنجليزي…'; inp.style.margin = '12px 0'; inp.dir = 'auto';
+  inp.className = 'sinput'; inp.placeholder = T('اكتبي كلمة…'); inp.style.margin = '10px 0'; inp.dir = 'auto';
   app.appendChild(inp);
   const res = el('div', 'dictlist');
   app.appendChild(res);
   const draw = () => {
     const q = norm(inp.value.trim());
     const rows = (q ? all.filter(x => norm(x.en + ' ' + x.ar).includes(q)) : all).slice(0, 300);
-    res.innerHTML = rows.length ? rows.map(x => `<div class="drow"><div class="den">${x.en}</div><div class="dar">${x.ar}</div><div class="dmeta">${c.name || c.ar} · محاضرة ${arN(x.n)}</div></div>`).join('') : '<div class="empty">مفيش مصطلح بالكلمة دي في مادة ' + (c.name || c.ar) + '.</div>';
+    res.innerHTML = rows.length
+      ? rows.map(x => `<div class="drow"><div class="den">${x.en}</div><div class="dar">${x.ar}</div><div class="dmeta">${cur.name} · ${T('محاضرة')} ${arN(x.n)}</div></div>`).join('')
+      : `<div class="empty">${T('مفيش مصطلح بالكلمة دي في مادة ')}${cur.name}.</div>`;
   };
   inp.oninput = draw; draw();
   setTimeout(() => inp.focus(), 60);
@@ -1640,33 +1695,34 @@ function renderMistakes() {
   const app = $('#app'); app.innerHTML = '';
   const m = wrongAll(), keys = Object.keys(m);
   app.appendChild(el('h1', '', 'أخطائي'));
-  app.appendChild(el('div', 'muted small', `${cntQ(keys.length)} مسجّل · بيتعادوا بعد يوم، وبعد ٣ أيام، وبعد أسبوع — وبيتشالوا لما تجاوبيه صح مرتين ورا بعض`));
-  if (!keys.length) { app.appendChild(el('div', 'empty', 'لسه مفيش أخطاء مسجّلة. اعملي امتحان وأي سؤال تغلطي فيه هيتسجل هنا لوحده.')); return; }
+  app.appendChild(el('div', 'muted small', `${cntQ(keys.length)}${LANG === 'en' ? '' : ' مسجّل'}`));
+  if (!keys.length) { app.appendChild(el('div', 'empty', T('لسه مفيش أخطاء مسجّلة.'))); return; }
   const due = wrongDue();
   if (REV) return renderReview(app, REV);
-  const btn = el('button', 'btn', due.length ? `اختبريني فيهم (${arN(due.length)} مستحقين)` : 'مفيش حاجة مستحقة دلوقتي — اختبريني في الكل');
+  const btn = el('button', 'btn', due.length ? T('اختبريني فيهم (') + arN(due.length) + T(' مستحقين)') : T('مفيش حاجة مستحقة دلوقتي — اختبريني في الكل'));
   btn.style.width = '100%'; btn.style.margin = '10px 0 14px';
   btn.onclick = () => { REV = { qs: (due.length ? due : keys.map(k => m[k])).slice(0, 20), i: 0, ans: {} }; route(); };
   app.appendChild(btn);
   keys.forEach(k => {
     const x = m[k];
     const d = new Date(x.due || 0);
-    const dstr = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    const dstr = d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' });
+    const cc = course(x.cid); const cn = cc ? (LANG === 'en' ? cc.name : cc.ar) : '';
     const row = el('div', 'wrow');
-    row.innerHTML = `<div class="wq">${x.q}</div><div class="wmeta">مراجعة: ${dstr} · صح ${arN(x.streak || 0)} من ٢ · ${course(x.cid) ? course(x.cid).ar : ''}</div>`;
+    row.innerHTML = `<div class="wq">${x.q}</div><div class="wmeta">${T('مراجعة: ')}${dstr} · ${LANG === 'en' ? arN(x.streak || 0) + '/2' : 'صح ' + arN(x.streak || 0) + ' من ٢'} · ${cn}</div>`;
     app.appendChild(row);
   });
 }
 function renderReview(app, R) {
   if (R.i >= R.qs.length) {
-    app.appendChild(el('div', 'note', 'خلصتي المراجعة. اللي جاوبتيه صح مرتين ورا بعض اتشال من القايمة.'));
+    app.appendChild(el('div', 'note', T('خلصتي المراجعة.')));
     const b = el('button', 'btn', 'تمام');
     b.onclick = () => { REV = null; route(); };
     app.appendChild(b);
     return;
   }
   const q = R.qs[R.i];
-  app.appendChild(el('div', 'muted small', `سؤال ${arN(R.i + 1)} من ${arN(R.qs.length)}`));
+  app.appendChild(el('div', 'muted small', LANG === 'en' ? `Question ${arN(R.i + 1)} of ${arN(R.qs.length)}` : `سؤال ${arN(R.i + 1)} من ${arN(R.qs.length)}`));
   const box = el('div', 'mcq');
   box.innerHTML = `<div class="stem">${q.q}</div><ul class="opts">${q.opts.map((o, j) => `<li data-j="${j}" style="cursor:pointer">${String.fromCharCode(65 + j)}. ${o}</li>`).join('')}</ul><div class="why" style="display:none"></div>`;
   const why = box.querySelector('.why');
@@ -1676,7 +1732,7 @@ function renderReview(app, R) {
     const j = Number(li.dataset.j), ok = j === q.ans;
     box.querySelectorAll('li[data-j]').forEach(x => x.classList.add(Number(x.dataset.j) === q.ans ? 'ok' : (x === li ? 'no' : '')));
     why.style.display = 'block';
-    why.innerHTML = (ok ? '✓ صح — اتحسبت لك' : '✗ غلط — الصح: ' + String.fromCharCode(65 + q.ans)) + (q.why ? '. ' + q.why : '');
+    why.innerHTML = (ok ? T('✓ صح — اتحسبت لك') : T('✗ غلط — الصح: ') + String.fromCharCode(65 + q.ans)) + (q.why ? '. ' + q.why : '');
     if (ok) wrongRight(q.cid, q); else wrongRecord(q.cid, q);
     const nb = el('button', 'btn', 'اللي بعده');
     nb.style.width = '100%'; nb.style.marginTop = '10px';
