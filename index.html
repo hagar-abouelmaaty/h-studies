@@ -1200,28 +1200,28 @@ function dirtyImg(it) {
 /* ============ image drill ============ */
 function renderDrillImg(cid) {
   const D = window.EMBIMG || [];
-  setTop('تدريب الصور', '#/c/' + cid);
+  setTop(LANG === 'en' ? 'Image drill' : 'تدريب الصور', '#/c/' + cid);
   setTabs('');
   const app = $('#app'); app.innerHTML = '';
   const wrap = el('div', 'mock'); wrap.setAttribute('dir', 'rtl'); app.appendChild(wrap);
   mockStop();
   const seen = LS.get('embdrill_img', {});
   const total = D.length, done = Object.keys(seen).filter(k => seen[k]).length;
-  wrap.appendChild(mTxt('h1', '', 'تدريب الصور'));
-  wrap.appendChild(mTxt('div', 'dsub', 'بصي على الصورة وجاوبي في دماغك الأول، وبعدين اضغطي «شوف الإجابة».'));
+  wrap.appendChild(mTxt('h1', '', LANG === 'en' ? 'Image drill' : 'تدريب الصور'));
+  wrap.appendChild(mTxt('div', 'dsub', LANG === 'en' ? 'Look at the image, answer in your head first, then tap “Show answer”.' : 'بصي على الصورة وجاوبي في دماغك الأول، وبعدين اضغطي «شوف الإجابة».'));
   D.forEach((it, k) => {
     const box = el('div', 'mq');
     const shown = !!seen[it.id];
     box.innerHTML =
       '<div class="mstem" dir="' + (LANG === 'en' ? 'ltr' : 'rtl') + '" style="text-align:' + (LANG === 'en' ? 'left' : 'right') + '">' + (k + 1) + '. ' + L2(it.q, it.qEn) + '</div>' +
       '<img class="mimg" src="' + it.img + '" alt="" loading="lazy">' +
-      (dirtyImg(it) ? '<div class="dnote">الأسماء مطبوعة على الصورة. غطيها بإيدك أو بمنديل وجاوبي الأول.</div>' : '') +
+      (dirtyImg(it) ? '<div class="dnote">' + (LANG === 'en' ? 'The names are printed on the image. Cover them with your hand first.' : 'الأسماء مطبوعة على الصورة. غطيها بإيدك أو بمنديل وجاوبي الأول.') + '</div>' : '') +
       '<div class="dans"' + (shown ? '' : ' style="display:none"') + '>' +
         '<div class="mfb ok"><b dir="' + (LANG === 'en' ? 'ltr' : 'rtl') + '" style="display:block;text-align:' + (LANG === 'en' ? 'left' : 'right') + '">' + L2(it.aAr, it.aEn) + '</b></div>' +
         (it.parts.length ? '<ol class="mkey">' + it.parts.map(p => '<li><i>' + mA(p.n) + '</i><span class="fill" dir="' + (LANG === 'en' ? 'ltr' : 'rtl') + '" style="text-align:' + (LANG === 'en' ? 'left' : 'right') + '">' + L2(p.ar, p.en) + '</span></li>').join('') + '</ol>' : '') +
         (it.q2en ? '<div class="mtask" dir="' + (LANG === 'en' ? 'ltr' : 'rtl') + '" style="text-align:' + (LANG === 'en' ? 'left' : 'right') + ';margin-top:10px">' + L2(it.q2ar, it.q2en) + '</div>' + '<div class="mfb" style="margin-top:6px"><b dir="' + (LANG === 'en' ? 'ltr' : 'rtl') + '" style="display:block;text-align:' + (LANG === 'en' ? 'left' : 'right') + '">' + L2(it.q2ansAr, it.q2ansEn) + '</b></div>' : '') +
       '</div>' +
-      '<button class="btn dbtn">' + (shown ? 'خفي الإجابة' : 'شوف الإجابة') + '</button>';
+      '<button class="btn dbtn">' + (LANG === 'en' ? (shown ? 'Hide answer' : 'Show answer') : (shown ? 'خفي الإجابة' : 'شوف الإجابة')) + '</button>';
     $('.dbtn', box).onclick = () => {
       const s2 = LS.get('embdrill_img', {});
       const on = !s2[it.id];
