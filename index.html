@@ -1219,7 +1219,11 @@ function essayPoints(E) {
   let arSeg = segments(E.modelAr);
   if (!arSeg) {
     const ars = String(E.modelAr || '').split(/<br\s*\/?>/i).map(function (x) { return x.trim(); }).filter(Boolean);
-    arSeg = ars.length === n ? ars : null;
+    if (ars.length === n) arSeg = ars;
+  }
+  if (!arSeg) {
+    const ch = String(E.modelAr || '').split(/\s*[—–]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (ch.length === 2 * n) arSeg = ch.filter(function (_, i) { return i % 2 === 1; });
   }
   if (!enSeg || !arSeg) return null;
   const clean = function (seg, k) {
@@ -1237,7 +1241,7 @@ function essayCard(E) {
     h += `<ol class="epts">` + PTS.map(p =>
       `<li><b class="ekw">${p.k || ''}</b>${p.en ? ` ${p.en}` : ''}${p.ar ? `<div class="ear">${p.ar}</div>` : ''}</li>`).join('') + `</ol>`;
   } else {
-    h += `${E.plan && E.plan.length ? `<ol class="epts">${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
+    h += `${E.plan && E.plan.length ? `<ol>${E.plan.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
     <div class="model">${E.modelAr ? `<div class="c-ar">${E.modelAr}</div>` : ''}
       <div class="en">${E.modelEn || ''}</div></div>`;
   }
