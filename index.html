@@ -889,8 +889,8 @@ function jump(list) {
 function sec_head(id, text) { const d = el('div', 'kicker', text); d.id = id; d.style.scrollMarginTop = '70px'; return d; }
 
 /* ============ today plan ============ */
-function todayPlan() {
-  const ready = DB.courses.filter(c => c.ready);
+function todayPlan(cid) {
+  const ready = cid ? [course(cid)] : DB.courses.filter(c => c.ready);
   let best = null;
   ready.forEach(c => { const d = examDate(c.id); if (!d) return; const left = dayDiff(todayISO(), d); if (left < 0) return; if (!best || left < best.left) best = { c, left }; });
   const c = best ? best.c : ready[0];
@@ -914,7 +914,6 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-  app.appendChild(todayPlan());
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
   const ml = el('a', 'motivlink', '<span>لو حسيتي إنك تايهة</span><span style="opacity:.6">‹</span>');
@@ -1421,6 +1420,7 @@ function renderPlan(cid) {
   const c = course(cid);
   const app = courseShell(cid, 'plan', tr('planTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'خطة المراجعة — ٣ مرات'));
+  app.appendChild(todayPlan(cid));
   app.appendChild(campBlock(cid));
   app.appendChild(el('div', 'note', 'كل محاضرة بترجع لها ٣ مرات: أول مرة بعد القراءة، تاني مرة بعد ٣ أيام، تالت مرة قبل الامتحان. علّمي كل مرة تخلصيها.'));
   const passes = ['١', '٢', '٣'];
