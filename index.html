@@ -1353,14 +1353,25 @@ function renderLecture(cid, lid) {
   const arr = c.lectures, i = arr.indexOf(L);
   setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
-  app.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
-  app.appendChild(audioBlock(cid + '-' + L.id));
+  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
+  A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
+  A.appendChild(audioBlock(cid + '-' + L.id));
 
-  app.appendChild(jump([['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-mem', 'حفظ سريع'], ['s-qa', 'الأسئلة'], ['s-essay', 'المقالي'], ['s-mm', 'خريطة'], ['s-top', 'أهم ١٠']]));
+  const LAYOUT = el('div', 'cwrap');
+  const LNAV = el('nav', 'sidetabs');
+  const LMAIN = el('div', 'cmain');
+  LAYOUT.appendChild(LNAV); LAYOUT.appendChild(LMAIN);
+  app.appendChild(LAYOUT);
+  const A = LMAIN;
+  const lnavItems = [['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'], ['s-pt', 'نقط الامتحان'], ['s-cc', 'سبب ونتيجة'], ['s-cmp', 'مقارنة'], ['s-mis', 'أخطاء'], ['s-mem', 'حفظ سريع'], ['s-qa', 'الأسئلة'], ['s-essay', 'المقالي'], ['s-mm', 'خريطة'], ['s-top', 'أهم ١٠'], ['s-cards', 'كروت'], ['s-exam', 'امتحان']];
+  lnavItems.forEach(([id, label]) => {
+    const b = el('button', 'stab', label);
+    b.onclick = () => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    LNAV.appendChild(b);
+  });
 
   if (L.summary && L.summary.length) {
-    app.appendChild(sec_head('s-sum', 'الخلاصة سؤال وجواب'));
+    A.appendChild(sec_head('s-sum', 'الخلاصة سؤال وجواب'));
     const s = el('div', 'qsum-list');
     L.summary.forEach((p, k) => {
       const d = el('div', 'qsum');
@@ -1368,16 +1379,16 @@ function renderLecture(cid, lid) {
       else d.innerHTML = `<div class="qsum-q"><span class="qnum">${k + 1}</span>${p.q}</div><div class="qsum-a">${p.a}</div>`;
       s.appendChild(d);
     });
-    app.appendChild(s);
+    A.appendChild(s);
   }
   if (L.pdf && L.pdf.url) {
     const pa = el('a', 'pdflink');
     pa.href = L.pdf.url; pa.target = '_blank'; pa.rel = 'noopener';
     pa.innerHTML = `<span class="pico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span><b>${T('ملف المحاضرة (PDF)')}</b><span class="ps">${L.pdf.name} · ${T('بيفتح في درايف')}</span></span>`;
-    app.appendChild(pa);
+    A.appendChild(pa);
   }
   if (L.videos && L.videos.length) {
-    app.appendChild(sec_head('s-vid', 'فيديوهات تشرح المحاضرة'));
+    A.appendChild(sec_head('s-vid', 'فيديوهات تشرح المحاضرة'));
     L.videos.forEach(v => {
       const wrap = el('div', 'vidwrap');
       const va = el('a', 'vidlink');
@@ -1395,11 +1406,11 @@ function renderLecture(cid, lid) {
         fr.scrollIntoView({ block: 'center', behavior: 'smooth' });
       };
       wrap.appendChild(va);
-      app.appendChild(wrap);
+      A.appendChild(wrap);
     });
   }
   if (L.keywords && L.keywords.length) {
-    app.appendChild(sec_head('s-kw', 'المصطلحات'));
+    A.appendChild(sec_head('s-kw', 'المصطلحات'));
     const wrap = el('div', 'kwwrap');
     const btn = el('button', 'kwbtn', 'غطي الإنجليزي وأنا أسأل نفسي');
     const box = el('div', 'kw');
@@ -1415,12 +1426,12 @@ function renderLecture(cid, lid) {
       btn.textContent = on ? T('اكشفي الإنجليزي') : T('غطي الإنجليزي وأنا أسأل نفسي');
     };
     wrap.appendChild(btn); wrap.appendChild(box);
-    app.appendChild(wrap);
+    A.appendChild(wrap);
   }
-  if (L.diagram) { const d = el('div', ''); d.innerHTML = L.diagram; app.appendChild(d); }
+  if (L.diagram) { const d = el('div', ''); d.innerHTML = L.diagram; A.appendChild(d); }
 
   if (L.points && L.points.length) {
-    app.appendChild(sec_head('s-pt', 'نقط الامتحان سؤال وجواب'));
+    A.appendChild(sec_head('s-pt', 'نقط الامتحان سؤال وجواب'));
     const box = el('div', 'pts');
     L.points.forEach((p, k) => {
       const d = el('div', 'pt');
@@ -1433,50 +1444,50 @@ function renderLecture(cid, lid) {
       }
       box.appendChild(d);
     });
-    app.appendChild(box);
+    A.appendChild(box);
   }
   if (L.cause && L.cause.length) {
-    app.appendChild(sec_head('s-cc', 'سبب ونتيجة — ليه بيحصل كده'));
+    A.appendChild(sec_head('s-cc', 'سبب ونتيجة — ليه بيحصل كده'));
     L.cause.forEach(x => {
       const d = el('div', 'cause');
       d.innerHTML = `<div class="c-what">${x.what}</div>
         <div class="c-lbl">${T('ليه؟')}</div><div class="c-ar">${x.why}</div>
         <div class="c-lbl res">${T('يعني إيه؟')}</div><div class="c-ar">${x.result}</div>`;
-      app.appendChild(d);
+      A.appendChild(d);
     });
   }
   if (L.compare) {
-    app.appendChild(sec_head('s-cmp', 'المقارنات'));
-    if (L.compare.title) app.appendChild(el('div', 'small muted', L.compare.title));
-    app.appendChild(compareTable(L.compare));
+    A.appendChild(sec_head('s-cmp', 'المقارنات'));
+    if (L.compare.title) A.appendChild(el('div', 'small muted', L.compare.title));
+    A.appendChild(compareTable(L.compare));
   }
   if (L.mistakes && L.mistakes.length) {
-    app.appendChild(sec_head('s-mis', 'أخطاء شائعة'));
+    A.appendChild(sec_head('s-mis', 'أخطاء شائعة'));
     const box = el('div', 'card');
     L.mistakes.forEach(m => box.appendChild(el('p', '', m + ' ✗')));
-    app.appendChild(box);
+    A.appendChild(box);
   }
   if (L.mnemonics && L.mnemonics.length) {
-    app.appendChild(sec_head('s-mem', 'حفظ سريع'));
+    A.appendChild(sec_head('s-mem', 'حفظ سريع'));
     L.mnemonics.forEach(m => {
       const d = el('div', 'mem');
       d.innerHTML = `<div class="mem-top"><div class="mem-svg">${m.svg || ''}</div>
         <div class="mem-txt"><div class="mem-k">${m.item}</div><div class="mem-s">${m.story}</div>
         ${m.tip ? `<div class="mem-tip">${m.tip}</div>` : ''}</div></div>`;
-      app.appendChild(d);
+      A.appendChild(d);
     });
   }
-  app.appendChild(sec_head('s-qa', 'الأسئلة'));
+  A.appendChild(sec_head('s-qa', 'الأسئلة'));
   if (L.qa && L.qa.length) {
-    app.appendChild(el('h3', '', 'أسئلة محلولة'));
-    L.qa.forEach((q, k) => app.appendChild(qaCard(q, k)));
+    A.appendChild(el('h3', '', 'أسئلة محلولة'));
+    L.qa.forEach((q, k) => A.appendChild(qaCard(q, k)));
   }
   if (L.mcq && L.mcq.length) {
-    app.appendChild(el('h3', '', 'أ) اختيار من متعدد'));
-    L.mcq.forEach((x, k) => app.appendChild(mcqCard(x, k)));
+    A.appendChild(el('h3', '', 'أ) اختيار من متعدد'));
+    L.mcq.forEach((x, k) => A.appendChild(mcqCard(x, k)));
   }
   if (L.tf && L.tf.length) {
-    app.appendChild(el('h3', '', 'ب) صح أو غلط'));
+    A.appendChild(el('h3', '', 'ب) صح أو غلط'));
     L.tf.forEach((x, k) => {
       const box = el('div', 'mcq');
       box.innerHTML = `<div class="stem" style="font-family:inherit;direction:rtl;text-align:right">${k + 1}. ${x.q}</div>
@@ -1488,44 +1499,44 @@ function renderLecture(cid, lid) {
         b.style.borderColor = ok ? '#9fdcbf' : '#f3c0c0';
         $('.why', box).classList.add('show');
       });
-      app.appendChild(box);
+      A.appendChild(box);
     });
   }
   if (L.fill && L.fill.length) {
-    app.appendChild(el('h3', '', 'ج) أكمل'));
+    A.appendChild(el('h3', '', 'ج) أكمل'));
     L.fill.forEach((x, k) => {
       const d = el('details', 'qa');
       d.innerHTML = `<summary><span class="qnum2">${k + 1}</span><span class="qq" dir="ltr">${x.q}</span><span class="arrow">▼</span></summary>
         <div class="qa-body"><div class="ans-en" style="font-family:inherit;direction:rtl;text-align:right">${x.a}</div>${x.why ? `<div class="ans-ar">${x.why}</div>` : ''}</div>`;
-      app.appendChild(d);
+      A.appendChild(d);
     });
   }
   if (L.essay && L.essay.length) {
-    app.appendChild(sec_head('s-essay', 'المقالي — إجابات نموذجية قصيرة'));
-    L.essay.forEach(E => app.appendChild(essayCard(E)));
+    A.appendChild(sec_head('s-essay', 'المقالي — إجابات نموذجية قصيرة'));
+    L.essay.forEach(E => A.appendChild(essayCard(E)));
   }
 
   if (L.mindmap) {
-    app.appendChild(sec_head('s-mm', 'خريطة المحاضرة'));
-    app.appendChild(mindmap(L.mindmap));
+    A.appendChild(sec_head('s-mm', 'خريطة المحاضرة'));
+    A.appendChild(mindmap(L.mindmap));
   }
   if (L.top10 && L.top10.length) {
-    app.appendChild(sec_head('s-top', 'أهم ١٠ نقط قبل الامتحان'));
+    A.appendChild(sec_head('s-top', 'أهم ١٠ نقط قبل الامتحان'));
     const ol = el('ol', 'steps');
     L.top10.forEach(t => ol.appendChild(el('li', '', t)));
-    app.appendChild(ol);
+    A.appendChild(ol);
   }
-  if ((L.keywords || []).length) { app.appendChild(sec_head('s-cards', 'كروت المحاضرة')); app.appendChild(lecCards(L)); }
-  { const ex = lecExam(L); if (ex.children.length) { app.appendChild(sec_head('s-exam', 'امتحان المحاضرة')); app.appendChild(ex); } }
+  if ((L.keywords || []).length) { A.appendChild(sec_head('s-cards', 'كروت المحاضرة')); A.appendChild(lecCards(L)); }
+  { const ex = lecExam(L); if (ex.children.length) { A.appendChild(sec_head('s-exam', 'امتحان المحاضرة')); A.appendChild(ex); } }
 
   const nav = el('div', 'nav2');
   if (i > 0) { const p = el('a', 'btn ghost', '‹ السابق'); p.href = `#/c/${cid}/${arr[i - 1].id}`; nav.appendChild(p); }
   if (i < arr.length - 1) { const nx = el('a', 'btn', 'التالي ›'); nx.href = `#/c/${cid}/${arr[i + 1].id}`; nav.appendChild(nx); }
-  app.appendChild(nav);
+  A.appendChild(nav);
   const db = el('button', 'btn ' + (isDone(L.id) ? 'done' : 'ghost'), isDone(L.id) ? '✓ خلصتها' : 'علّمي إنك خلصتيها');
   db.style.width = '100%'; db.style.marginTop = '6px'; db.onclick = () => toggleDone(L.id);
-  app.appendChild(db);
-  app.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
+  A.appendChild(db);
+  A.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
 }
 
 /* ============ section ============ */
