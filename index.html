@@ -1203,15 +1203,30 @@ function qaCard(q, k) {
 function escRe(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function essayPoints(E) {
   if (!E.plan || !E.plan.length || !E.modelEn) return null;
-  const ars = String(E.modelAr || '').split(/<br\s*\/?>/i).map(function (x) { return x.trim(); }).filter(Boolean);
-  if (ars.length !== E.plan.length) return null;
-  const en = String(E.modelEn);
-  const idx = E.plan.map(function (k) { return en.indexOf(k); });
-  if (idx.some(function (i) { return i < 0; })) return null;
+  const n = E.plan.length;
+  function segments(text) {
+    const t = String(text || '');
+    const idx = E.plan.map(function (k) { return t.indexOf(k); });
+    if (idx.some(function (i) { return i < 0; })) return null;
+    const order = idx.slice().sort(function (a, b) { return a - b; });
+    for (let i = 1; i < order.length; i++) if (order[i] <= order[i - 1]) return null;
+    return idx.map(function (i0, i) {
+      const end = i < n - 1 ? idx[i + 1] : t.length;
+      return t.slice(i0, end);
+    });
+  }
+  const enSeg = segments(E.modelEn);
+  let arSeg = segments(E.modelAr);
+  if (!arSeg) {
+    const ars = String(E.modelAr || '').split(/<br\s*\/?>/i).map(function (x) { return x.trim(); }).filter(Boolean);
+    arSeg = ars.length === n ? ars : null;
+  }
+  if (!enSeg || !arSeg) return null;
+  const clean = function (seg, k) {
+    return String(seg).replace(/^\s*/, '').replace(new RegExp('^' + escRe(k) + '\\s*[—–:\-]\\s*'), '').replace(/[.\s]+$/, '').trim();
+  };
   return E.plan.map(function (k, i) {
-    const re = new RegExp('^\\s*' + escRe(k) + '\\s*[—–-]\\s*');
-    const seg = en.slice(idx[i], i < idx.length - 1 ? idx[i + 1] : en.length).replace(/[.\s]+$/, '');
-    return { k: k, en: seg.replace(re, '').trim(), ar: ars[i].replace(re, '').trim() };
+    return { k: k, en: clean(enSeg[i], k), ar: clean(arSeg[i], k) };
   });
 }
 function essayCard(E) {
