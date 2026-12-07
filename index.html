@@ -56,6 +56,13 @@ p{margin:0 0 12px}
 .course-card .t{font-weight:800;font-size:17px;line-height:1.5}
 .course-card .s{font-size:13.5px;color:var(--muted)}
 .course-card.locked{opacity:.62}
+.plan-hero{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:var(--radius);background:linear-gradient(135deg,#2f6fed,#5b93ff);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(47,111,237,.22);margin:6px 0 4px}
+.plan-hero .ph-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.plan-hero .ph-ic svg{stroke:#fff}
+.plan-hero .ph-t{flex:1;min-width:0;font-weight:800;font-size:17px}
+.plan-hero .ph-ar{font-size:22px;opacity:.9}
+html[data-theme="dark"] .plan-hero{box-shadow:none}
+.plan-course{margin-bottom:10px}
 .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-inline-start:6px}
 .pill.gray{background:#eef0f6;color:var(--muted)}
 .pill.green{background:var(--green-bg);color:var(--green)}
@@ -1069,6 +1076,7 @@ function route0() {
   window.scrollTo(0, 0);
   CUR = location.hash || '#/';
   if (!p.length) return renderHome();
+  if (p[0] === 'plan') return renderPlanHome();
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
@@ -1143,12 +1151,14 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-    app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
+    const hero = el('a', 'plan-hero'); hero.href = '#/plan';
+  hero.innerHTML = `<span class="ph-ic">${ICONS.plan}</span><span class="ph-t">${T('خطة المراجعة')}</span><span class="ph-ar">‹</span>`;
+  app.appendChild(hero);
+  app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
   const tools = el('div', 'grid');
   [['#/c/mol/exam', 'exam', 'وضع الامتحان'],
    ['#/c/mol/mid', 'mid', 'بنك الميدتيرم'],
    ['#/c/mol/cards', 'cards', 'كروت المصطلحات'],
-   ['#/c/mol/plan', 'plan', 'خطة المراجعة'],
    ['#/mistakes', 'exam', 'أخطائي'],
    ['#/dict', 'cards', 'القاموس'],
    ['#/c/mol/top', 'top', 'أهم ١٠ نقط']].forEach(([h, i, t]) => {
@@ -1181,7 +1191,6 @@ function courseNav(cid, active) {
   const c = course(cid);
   const defs = [['lec', tr('lec'), ICONS.lec]];
   if ((c.sections || []).length) defs.push(['sec', tr('sec'), ICONS.sec]);
-  defs.push(['plan', tr('plan'), ICONS.plan]);
   const nav = el('nav', 'sidetabs');
   defs.forEach(([k, l, ic]) => {
     const a = el('a', 'stab' + (active === k ? ' on' : ''));
@@ -1802,6 +1811,18 @@ function renderCards(cid) {
 }
 
 /* ============ review plan ============ */
+function renderPlanHome() {
+  setTop(T('خطة المراجعة'), '#/'); setTabs('#/');
+  const app = $('#app'); app.innerHTML = '';
+  app.appendChild(el('h1', '', T('خطة المراجعة')));
+  DB.courses.forEach(c => {
+    if (!c.ready) return;
+    const box = el('div', 'plan-course');
+    box.appendChild(el('div', 'kicker', cname(c)));
+    box.appendChild(campBlock(c.id));
+    app.appendChild(box);
+  });
+}
 function renderPlan(cid) {
   const c = course(cid);
   const app = courseShell(cid, 'plan', tr('planTitle'), `#/c/${cid}`);
