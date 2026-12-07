@@ -462,6 +462,10 @@ html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
 .motiv{margin:14px 0 22px;scroll-margin-top:64px}
 .mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
 html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+.motivday{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0 10px}
+.motivday .mdk{font-size:11.5px;font-weight:800;letter-spacing:.4px;color:var(--accent);margin-bottom:6px}
+.motivday .mdt{font-size:17.5px;line-height:1.8;font-weight:700;color:var(--ink)}
+html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
 .motivlink{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-weight:800;font-size:14.5px;color:var(--accent);text-decoration:none}
 
 </style>
@@ -555,6 +559,22 @@ const arN = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const LS = { get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch (e) { } } };
 let done = LS.get('done', {});
 let plan = LS.get('plan', {});
+const MOTIV = [
+  'إنتِ هاجر. عدّى عليك سنين صعبة وإنتِ لسه هنا. ده مش حظ، ده إنك مبطلتيش.',
+  'إنتِ مش بتذاكري عشان تعدّي مادة. إنتِ بتذاكري عشان تخرجي من مكان وتحطي نفسك في مكان تاني.',
+  'فيه حاجة إنتِ شايلاها في دماغك من سنين، وكل محاضرة بتقربك منها.',
+  'مفيش حد بيعدّ الوقت غيرك، ومفيش حد هيقيس تعبك غيرك.',
+  'لو حسيتي إنك ورا، إنتِ مش ورا. إنتِ في مكان غيرك مش هيوصله.',
+  'متقارنيش نفسك باللي حواليك. هم مش شايلين اللي إنتِ شايلاه.',
+  'خطوة واحدة كفاية. المحاضرة اللي بعدها، مش المادة كلها.',
+  'وإنتِ مش لوحدك في ده.'
+];
+function motivOfDay(){
+  const d = new Date();
+  const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return MOTIV[((n % MOTIV.length) + MOTIV.length) % MOTIV.length];
+}
+
 /* ============ language (chrome only) ============ */
 let LANG = LS.get('lang', 'ar');
 const T = {
@@ -817,6 +837,9 @@ function renderHome() {
   app.appendChild(el('div', 'hero', `<div style="font-size:12.5px;font-weight:800;opacity:.85;letter-spacing:.4px">مواد الجامعة</div><h1>خدي نفس وابدئي</h1>
     <p>كل محاضرة فيها: صوت، خلاصة سؤال وجواب، مصطلحات تغطيها بإيدك، نقط الامتحان، مقارنات، أخطاء شائعة، حفظ سريع، وأسئلة بأربع صيغ.</p>
     <p style="margin-top:10px;font-size:13.5px;opacity:.9">${arN(totalLec)} محاضرة · خلصتي ${arN(doneCount)}</p>`));
+  const mday = el('div', 'motivday');
+  mday.innerHTML = `<div class="mdk">لحظة قبل ما تبدئي</div><div class="mdt">${motivOfDay()}</div>`;
+  app.appendChild(mday);
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
   const ml = el('a', 'motivlink', '<span>لو حسيتي إنك تايهة</span><span style="opacity:.6">‹</span>');
@@ -1386,14 +1409,7 @@ function renderGuide() {
   const mbox = el('div', 'motiv');
   mbox.id = 'motiv';
   mbox.appendChild(el('div', 'kicker', 'لو حسيتي إنك تايهة'));
-  mbox.innerHTML += `    <div class="mcard">إنتِ هاجر. عدّى عليك سنين صعبة وإنتِ لسه هنا. ده مش حظ، ده إنك مبطلتيش.</div>
-    <div class="mcard">إنتِ مش بتذاكري عشان تعدّي مادة. إنتِ بتذاكري عشان تخرجي من مكان وتحطي نفسك في مكان تاني.</div>
-    <div class="mcard">فيه حاجة إنتِ شايلاها في دماغك من سنين، وكل محاضرة بتقربك منها.</div>
-    <div class="mcard">مفيش حد بيعدّ الوقت غيرك، ومفيش حد هيقيس تعبك غيرك.</div>
-    <div class="mcard">لو حسيتي إنك ورا، إنتِ مش ورا. إنتِ في مكان غيرك مش هيوصله.</div>
-    <div class="mcard">متقارنيش نفسك باللي حواليك. هم مش شايلين اللي إنتِ شايلاه.</div>
-    <div class="mcard">خطوة واحدة كفاية. المحاضرة اللي بعدها، مش المادة كلها.</div>
-    <div class="mcard">وإنتِ مش لوحدك في ده.</div>`;
+  MOTIV.forEach(l => mbox.appendChild(el('div', 'mcard', l)));
   app.appendChild(mbox);
   const ol = el('ol', 'steps');
   [
