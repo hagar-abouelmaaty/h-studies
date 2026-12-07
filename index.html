@@ -1573,7 +1573,7 @@ function renderLecture(cid, lid) {
   A.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
 }
 
-window.__hs = { route: () => route(), LMAIN };
+window.__hs = { route: () => route(), DB, setLang: (l) => setLang(l), lang: () => LANG };
 
 /* ============ section ============ */
 function renderSection(cid, sid) {
