@@ -916,9 +916,22 @@ function renderHome() {
   const doneCount = Object.keys(done).filter(k => done[k]).length;
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
-  const ml = el('a', 'motivlink', '<span>لو حسيتي إنك تايهة</span><span style="opacity:.6">‹</span>');
-  ml.href = '#/guide?to=motiv';
-  app.appendChild(ml);
+  app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
+  const tools = el('div', 'grid');
+  [['#/c/mol/exam', 'exam', 'وضع الامتحان', 'بمؤقت وتصحيح ودرجة'],
+   ['#/c/mol/mid', 'mid', 'بنك الميدتيرم', 'أسئلة الميدتيرم محلولة'],
+   ['#/c/mol/cards', 'cards', 'كروت المصطلحات', 'اقلب الكارت واختبر نفسك'],
+   ['#/c/mol/plan', 'plan', 'خطة المراجعة', 'كل محاضرة ٣ مرات'],
+   ['#/mistakes', 'exam', 'أخطائي', 'الأسئلة اللي غلطتي فيها'],
+   ['#/dict', 'cards', 'القاموس', 'كل المصطلحات عربي وإنجليزي'],
+   ['#/c/mol/top', 'top', 'أهم ١٠ نقط', 'ورقة قبل الامتحان']].forEach(([h, i, t, s]) => {
+    const a = el('a', 'course-card'); a.href = h;
+    a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
+      <div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+    tools.appendChild(a);
+  });
+  app.appendChild(tools);
+  app.appendChild(el('div', 'note', '<b>طريقة الشغل:</b> اقرأي الخلاصة، بعدها النقط الصفراء (دي اللي بتتسأل)، بعدها حلّي الأربع صيغ بنفسك قبل ما تفتحي الجواب. آخر حاجة جرّبي وضع الامتحان من غير ما تبصّي.'));
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
   tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(T => {
     const label = Y.n ? `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(T.n)}` : P.ar;
@@ -936,22 +949,6 @@ function renderHome() {
     });
     app.appendChild(g);
   })));
-  app.appendChild(el('div', 'kicker', 'أدوات المذاكرة'));
-  const tools = el('div', 'grid');
-  [['#/c/mol/exam', 'exam', 'وضع الامتحان', 'بمؤقت وتصحيح ودرجة'],
-   ['#/c/mol/mid', 'mid', 'بنك الميدتيرم', 'أسئلة الميدتيرم محلولة'],
-   ['#/c/mol/cards', 'cards', 'كروت المصطلحات', 'اقلب الكارت واختبر نفسك'],
-   ['#/c/mol/plan', 'plan', 'خطة المراجعة', 'كل محاضرة ٣ مرات'],
-   ['#/mistakes', 'exam', 'أخطائي', 'الأسئلة اللي غلطتي فيها'],
-   ['#/dict', 'cards', 'القاموس', 'كل المصطلحات عربي وإنجليزي'],
-   ['#/c/mol/top', 'top', 'أهم ١٠ نقط', 'ورقة قبل الامتحان']].forEach(([h, i, t, s]) => {
-    const a = el('a', 'course-card'); a.href = h;
-    a.innerHTML = `<div class="dot" style="background:#eef2fd">${ICONS[i]}</div>
-      <div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
-    tools.appendChild(a);
-  });
-  app.appendChild(tools);
-  app.appendChild(el('div', 'note', '<b>طريقة الشغل:</b> اقرأي الخلاصة، بعدها النقط الصفراء (دي اللي بتتسأل)، بعدها حلّي الأربع صيغ بنفسك قبل ما تفتحي الجواب. آخر حاجة جرّبي وضع الامتحان من غير ما تبصّي.'));
   app.appendChild(el('div', 'foot', 'شغال من غير نت · اعمليله Add to Home Screen'));
 }
 
