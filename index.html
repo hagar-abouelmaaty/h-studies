@@ -583,6 +583,19 @@ html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
   #app .sidetabs .stab{font-size:9px;padding:6px 3px;line-height:1.25}
   #app .sidetabs .stab .slb{word-break:normal;overflow-wrap:normal;hyphens:none}
 }
+
+/* study tools on the home page */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.tool-card{display:flex;flex-direction:column;gap:9px;align-items:flex-start;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);text-decoration:none;box-shadow:0 2px 10px rgba(23,32,58,.04)}
+.tool-card .tic{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tool-card .tlb{font-weight:800;font-size:14.5px;line-height:1.45;color:var(--ink);unicode-bidi:isolate;text-align:start}
+html[data-theme="dark"] .tool-card{background:var(--card)}
+@media (max-width:600px){
+  .tgrid{gap:8px}
+  .tool-card{padding:12px}
+  .tool-card .tlb{font-size:13px;line-height:1.4}
+  .tool-card .tic{width:34px;height:34px}
+}
 </style>
 </head>
 <body>
@@ -1121,6 +1134,7 @@ function route0() {
   if (p[0] === 'guide') return renderGuide();
   if (p[0] === 'search') return renderSearch();
   if (p[0] === 'settings') return renderSettings();
+  if (p[0] === 'tool') return renderTool(p[1], p[2]);
   if (p[0] === 'dict') return renderDict(p[1], p[2]);
   if (p[0] === 'mistakes') return renderMistakes(p[1], p[2]);
   if (p[0] === 'c' && p[1]) {
@@ -1187,6 +1201,68 @@ function todayPlan(cid) {
 }
 
 /* ============ home ============ */
+/* ============ study tools: subject -> lecture -> tool ============ */
+let PENDING = null;
+const TOOLS = [
+  { k: 'exam', ar: 'وضع الامتحان', en: 'Exam mode', ic: ICONS.exam, anchor: 's-exam' },
+  { k: 'mid', ar: 'بنك الميدتيرم', en: 'Midterm bank', ic: ICONS.mid, anchor: 's-qa' },
+  { k: 'cards', ar: 'كروت المصطلحات', en: 'Flashcards', ic: ICONS.cards, anchor: 's-cards' },
+  { k: 'top', ar: 'أهم ١٠ نقط', en: 'Top 10 points', ic: ICONS.top, anchor: 's-top' },
+  { k: 'mistakes', ar: 'أخطائي', en: 'My mistakes', ic: ICONS.exam, route: '#/mistakes/' },
+  { k: 'dict', ar: 'القاموس', en: 'Dictionary', ic: ICONS.cards, route: '#/dict/' }
+];
+function toolByKey(k) { return TOOLS.find(function (t) { return t.k === k; }); }
+function toolLabel(t) { return LANG === 'en' ? t.en : t.ar; }
+function toolsGrid() {
+  const g = el('div', 'tgrid');
+  TOOLS.forEach(function (t) {
+    const a = el('a', 'tool-card');
+    a.href = '#/tool/' + t.k;
+    a.innerHTML = `<span class="tic">${t.ic}</span><span class="tlb">${toolLabel(t)}</span>`;
+    g.appendChild(a);
+  });
+  return g;
+}
+function renderTool(key, cid) {
+  const t = toolByKey(key);
+  if (!t) { location.hash = '#/'; return; }
+  const app = $('#app'); app.innerHTML = '';
+  if (!cid) {
+    setTop(toolLabel(t), '#/'); setTabs('#/');
+    app.appendChild(el('h1', '', toolLabel(t)));
+    app.appendChild(el('div', 'kicker', T('اختاري المادة')));
+    const g = el('div', 'grid');
+    DB.courses.forEach(function (c) {
+      if (!c.ready) return;
+      const a = el('a', 'course-card');
+      a.href = '#/tool/' + key + '/' + c.id;
+      a.innerHTML = `<div class="dot" style="background:${c.color}">${c.badge}</div>
+      <div style="flex:1;min-width:0"><div class="t">${cname(c)}</div></div>
+      <div style="color:#b8c0d4;font-size:22px">‹</div>`;
+      g.appendChild(a);
+    });
+    app.appendChild(g);
+    return;
+  }
+  const c = course(cid);
+  if (!c || !c.ready) { location.hash = '#/tool/' + key; return; }
+  setTop(toolLabel(t), '#/tool/' + key); setTabs('#/');
+  app.appendChild(el('h1', '', toolLabel(t)));
+  app.appendChild(el('div', 'muted small', cname(c)));
+  app.appendChild(el('div', 'kicker', T('اختاري رقم المحاضرة')));
+  (c.lectures || []).forEach(function (L) {
+    const a = el('a', 'item');
+    if (t.route) {
+      a.href = t.route + cid + '/' + L.id;
+    } else {
+      a.href = '#/c/' + cid + '/' + L.id;
+      a.onclick = function () { PENDING = t.anchor; };
+    }
+    a.innerHTML = `<div class="num">${arN(L.n)}</div><div style="flex:1;min-width:0"><div class="tt">${ltitle(L)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+    app.appendChild(a);
+  });
+}
+
 function renderHome() {
   setTop('Hagar S. AbouElmaaty', null); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
@@ -1195,6 +1271,7 @@ function renderHome() {
     const hero = el('a', 'plan-hero'); hero.href = '#/plan';
   hero.innerHTML = `<span class="ph-ic">${ICONS.plan}</span><span class="ph-t">${T('خطة المراجعة')}</span><span class="ph-ar">‹</span>`;
   app.appendChild(hero);
+  app.appendChild(toolsGrid());
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
   tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(TM => {
     const label = Y.n ? (LANG === 'en' ? `${P.en || P.ar} level ${arN(Y.n)} Semester ${arN(TM.n)}` : `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(TM.n)}`) : (LANG === 'en' ? (P.en || P.ar) : P.ar);
@@ -1456,25 +1533,16 @@ const LNAV_ITEMS = [['s-sum', 'الخلاصة'], ['s-kw', 'المصطلحات'],
 function navLabel(id) { for (let i = 0; i < LNAV_ITEMS.length; i++) if (LNAV_ITEMS[i][0] === id) return LNAV_ITEMS[i][1]; return ''; }
 function renderLecture(cid, lid) {
   const c = course(cid), L = lec(cid, lid);
+  if (PENDING) {
+    const pid = PENDING; PENDING = null;
+    setTimeout(function () { const n = document.getElementById(pid); if (n) n.scrollIntoView({ block: 'start' }); }, 220);
+  }
   if (!L) { location.hash = `#/c/${cid}`; return; }
   const arr = c.lectures, i = arr.indexOf(L);
   setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  const LAYOUT = el('div', 'cwrap');
-  const LNAV = el('nav', 'sidetabs');
   const A = el('div', 'cmain');
-  LAYOUT.appendChild(LNAV); LAYOUT.appendChild(A); app.appendChild(LAYOUT);
-  [['s-exam', 'وضع الامتحان', ICONS.exam], ['s-qa', 'بنك الميدتيرم', ICONS.mid], ['s-cards', 'كروت المصطلحات', ICONS.cards], ['s-top', 'أهم ١٠ نقط', ICONS.top]].forEach(function (x) {
-    const b = el('button', 'stab');
-    b.innerHTML = `<span class="sic">${x[2]}</span><span class="slb">${T(x[1])}</span>`;
-    b.onclick = () => { const t = document.getElementById(x[0]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    LNAV.appendChild(b);
-  });
-  [['#/mistakes/', 'أخطائي', ICONS.exam], ['#/dict/', 'القاموس', ICONS.cards]].forEach(function (x) {
-    const ln = el('a', 'stab'); ln.href = x[0] + cid + '/' + L.id;
-    ln.innerHTML = `<span class="sic">${x[2]}</span><span class="slb">${T(x[1])}</span>`;
-    LNAV.appendChild(ln);
-  });
+  app.appendChild(A);
   A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
   A.appendChild(audioBlock(cid + '-l' + L.n));
