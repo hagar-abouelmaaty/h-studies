@@ -986,7 +986,7 @@ function resumeInfo() {
   const p = String(r.h).replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] !== 'c' || !p[1]) return null;
   const c = course(p[1]); if (!c || !c.ready) return null;
-  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: LANG === 'en' ? 'Lecture ' + arN(L.n) : 'المحاضرة ' + arOrd(L.n), c: cname(c) }; }
+  if (/^l\d+$/.test(p[2] || '')) { const L = lec(p[1], p[2]); if (!L) return null; return { h: r.h, y: r.y || 0, n: LANG === 'en' ? 'Lecture ' + L.n : 'المحاضرة ' + arOrd(L.n), c: cname(c) }; }
   if (/^s\d+$/.test(p[2] || '')) { const S = sec(p[1], p[2]); if (!S) return null; return { h: r.h, y: r.y || 0, n: LANG === 'en' ? 'Section ' + arN(S.n) : 'السكشن ' + arOrd(S.n), c: cname(c) }; }
   return null;
 }
@@ -1323,7 +1323,7 @@ function renderTool(key, cid) {
       a.href = '#/c/' + cid + '/' + L.id;
       a.onclick = function () { PENDING = t.anchor; };
     }
-    a.innerHTML = `<div class="num">${arN(L.n)}</div><div style="flex:1;min-width:0"><div class="tt">${ltitle(L)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
+    a.innerHTML = `<div class="num">${L.n}</div><div style="flex:1;min-width:0"><div class="tt">${ltitle(L)}</div></div><div style="color:#b8c0d4;font-size:22px">‹</div>`;
     app.appendChild(a);
   });
 }
@@ -1627,11 +1627,11 @@ function renderLecture(cid, lid) {
   }
   if (!L) { location.hash = `#/c/${cid}/lec`; return; }
   const arr = c.lectures, i = arr.indexOf(L);
-  setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}/lec`); setTabs('#/');
+  setTop(LANG === 'en' ? 'Lecture ' + L.n : `محاضرة ${L.n}`, `#/c/${cid}/lec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   const A = el('div', 'cmain');
   app.appendChild(A);
-  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
+  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${L.n}`));
   A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
   A.appendChild(audioBlock(cid + '-l' + L.n));
 
@@ -1790,7 +1790,7 @@ function renderLecture(cid, lid) {
   const db = el('button', 'btn ' + (isDone(L.id) ? 'done' : 'ghost'), isDone(L.id) ? '✓ خلصتها' : 'علّمي إنك خلصتيها');
   db.style.width = '100%'; db.style.marginTop = '6px'; db.onclick = () => toggleDone(L.id);
   A.appendChild(db);
-  A.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${arN(L.n)} of ${arN(arr.length)}` : `محاضرة ${arN(L.n)} من ${arN(arr.length)}`));
+  A.appendChild(el('div', 'foot', LANG === 'en' ? `Lecture ${L.n} of ${arr.length}` : `محاضرة ${L.n} من ${arr.length}`));
 }
 
 window.__hs = { route: () => route(), DB, setLang: (l) => setLang(l), lang: () => LANG };
@@ -1870,9 +1870,9 @@ function renderSection(cid, sid) {
   const c = course(cid), S = sec(cid, sid);
   if (!S) { location.hash = `#/c/${cid}/sec`; return; }
   const arr = c.sections || [], i = arr.indexOf(S), nNum = S.n || i + 1;
-  setTop(LANG === 'en' ? 'Section ' + arN(nNum) : `سكشن ${nNum}`, `#/c/${cid}/sec`); setTabs('#/');
+  setTop(LANG === 'en' ? 'Section ' + nNum : `سكشن ${nNum}`, `#/c/${cid}/sec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('سكشن')} ${arN(nNum)}`));
+  app.appendChild(el('div', 'muted small', `${cname(c)} · ${T('سكشن')} ${nNum}`));
   app.appendChild(el('h1', '', secTitle(S)));
 
   const nodes = [];
@@ -1944,7 +1944,7 @@ function renderSection(cid, sid) {
 
   if (nodes.length) app.appendChild(jump(nodes.map(n => [n[0], n[1]])));
   nodes.forEach(([id, label, fn]) => { app.appendChild(sec_head(id, label)); app.appendChild(fn()); });
-  app.appendChild(el('div', 'foot', LANG === 'en' ? `Section ${arN(nNum)} of ${arN(arr.length)}` : `سكشن ${arN(nNum)} من ${arN(arr.length)}`));
+  app.appendChild(el('div', 'foot', LANG === 'en' ? `Section ${nNum} of ${arr.length}` : `سكشن ${nNum} من ${arr.length}`));
 }
 
 
@@ -2197,7 +2197,7 @@ function campBlock(cid) {
     const dt = new Date(todayISO() + 'T00:00:00'); dt.setDate(dt.getDate() + i);
     const dstr = dt.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' });
     const row = el('div', 'dayrow');
-    row.innerHTML = `<div class="dnum">${i === 0 ? T('النهاردة') : i === 1 ? T('بكرة') : (LANG === 'en' ? 'Day ' : 'يوم ') + arN(i + 1)}<span class="ddate">${dstr}</span></div><div class="dwhat">${chunk.map(L => `<a href="#/c/${cid}/${L.id}">${T('محاضرة')} ${arN(L.n)}</a>`).join(LANG === 'en' ? ', ' : '، ')}</div>`;
+    row.innerHTML = `<div class="dnum">${i === 0 ? T('النهاردة') : i === 1 ? T('بكرة') : (LANG === 'en' ? 'Day ' : 'يوم ') + arN(i + 1)}<span class="ddate">${dstr}</span></div><div class="dwhat">${chunk.map(L => `<a href="#/c/${cid}/${L.id}">${T('محاضرة')} ${L.n}</a>`).join(LANG === 'en' ? ', ' : '، ')}</div>`;
     list.appendChild(row);
   }
   box.appendChild(list);
