@@ -914,9 +914,6 @@ function renderHome() {
   const app = $('#app'); app.innerHTML = '';
   const totalLec = DB.courses.reduce((a, c) => a + ((c.lectures || []).length), 0);
   const doneCount = Object.keys(done).filter(k => done[k]).length;
-  const mday = el('div', 'motivday');
-  mday.innerHTML = `<div class="mdk">لحظة قبل ما تبدئي</div><div class="mdt">${motivOfDay()}</div>`;
-  app.appendChild(mday);
   app.appendChild(todayPlan());
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
@@ -1471,7 +1468,8 @@ function wrongCount() { return Object.keys(wrongAll()).length; }
 /* ضيف خبر جديد هنا: {t:'العنوان', d:'التفاصيل', at:'YYYY-MM-DD'} — سيبها فاضية لو مفيش خبر متأكد */
 const UNI_LINKS = [
   { t: 'جامعة المنصورة الجديدة — الموقع الرسمي', u: 'https://www.nmu.edu.eg/' },
-  { t: 'كلية العلوم — جامعة المنصورة الجديدة', u: 'https://www.nmu.edu.eg/ar/faculties/6/%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85' }
+  { t: 'كلية العلوم — جامعة المنصورة الجديدة', u: 'https://www.nmu.edu.eg/ar/faculties/6/%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85' },
+  { t: 'الصفحة الرسمية للجامعة على فيسبوك', u: 'https://www.facebook.com/NMU2021' }
 ];
 const UNI_NEWS = [];
 function newsBlock() {
