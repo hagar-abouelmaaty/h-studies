@@ -1210,7 +1210,8 @@ function route0() {
     if (k === 'cards') return renderCards(cid);
     if (k === 'plan') return renderPlan(cid);
     if (k === 'top') return renderTop(cid);
-    return renderCourse(cid, k || 'lec');
+    if (!k) return renderCourseHome(cid);
+    return renderCourse(cid, k);
   }
   renderHome();
 }
@@ -1372,20 +1373,42 @@ function courseShell(cid, active, title, back) {
   setTop(title, back); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   const wrap = el('div', 'cwrap');
-  wrap.appendChild(courseNav(cid, active));
   const main = el('div', 'cmain');
   wrap.appendChild(main); app.appendChild(wrap);
   return main;
 }
 
 /* ============ course ============ */
+function renderCourseHome(cid) {
+  const c = course(cid);
+  if (!c || !c.ready) { location.hash = '#/'; return; }
+  setTop(cname(c), '#/'); setTabs('#/');
+  const app = $('#app'); app.innerHTML = '';
+  app.appendChild(el('div', 'muted small', cname(c)));
+  app.appendChild(el('h1', '', LANG === 'en' ? 'Choose a section' : 'اختاري القسم'));
+  const nL = (c.lectures || []).length, nS = (c.sections || []).length;
+  const mk = (k, label, icon, n, sub) => {
+    const a = el('a', 'item');
+    a.href = `#/c/${cid}/${k}`;
+    a.style.cssText = 'padding:24px 18px;border-radius:20px;margin-bottom:14px';
+    a.innerHTML = `<div class="num" style="width:46px;height:46px">${icon}</div><div style="flex:1;min-width:0">
+      <div class="tt" style="font-size:19px;font-weight:700">${label}</div>
+      <div class="muted small" style="margin-top:5px">${sub}</div></div>
+      <div style="color:#b8c0d4;font-size:24px">‹</div>`;
+    return a;
+  };
+  app.appendChild(mk('lec', tr('lec'), ICONS.lec, nL, LANG === 'en' ? `${arN(nL)} lectures` : `${arN(nL)} محاضرة`));
+  if (nS) app.appendChild(mk('sec', tr('sec'), ICONS.sec, nS, LANG === 'en' ? `${arN(nS)} sections` : `${arN(nS)} سكشن`));
+}
 function renderCourse(cid, tab) {
   const c = course(cid);
   if (!c || !c.ready) { location.hash = '#/'; return; }
-  const app = courseShell(cid, tab || 'lec', cname(c), '#/');
-  app.appendChild(el('h1', '', cname(c)));
+  const isSec = tab === 'sec';
+  const app = courseShell(cid, tab || 'lec', isSec ? tr('sec') : tr('lec'), `#/c/${cid}`);
+  app.appendChild(el('div', 'muted small', cname(c)));
+  app.appendChild(el('h1', '', isSec ? tr('sec') : tr('lec')));
 
-  const list = tab === 'sec' ? (c.sections || []) : (c.lectures || []);
+  const list = isSec ? (c.sections || []) : (c.lectures || []);
   list.forEach(x => {
     const a = el('a', 'item'); a.href = `#/c/${cid}/${x.id}`;
     const d = done[x.id] ? '<span class="pill green">' + T('تم') + '</span>' : '<div style="color:#b8c0d4;font-size:22px">‹</div>';
@@ -1602,9 +1625,9 @@ function renderLecture(cid, lid) {
     const pid = PENDING; PENDING = null;
     setTimeout(function () { const n = document.getElementById(pid); if (n) n.scrollIntoView({ block: 'start' }); }, 220);
   }
-  if (!L) { location.hash = `#/c/${cid}`; return; }
+  if (!L) { location.hash = `#/c/${cid}/lec`; return; }
   const arr = c.lectures, i = arr.indexOf(L);
-  setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
+  setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}/lec`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
   const A = el('div', 'cmain');
   app.appendChild(A);
