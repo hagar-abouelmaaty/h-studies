@@ -498,9 +498,7 @@ html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line)
   .cmp-t{font-size:11.5px;margin:10px 0 3px}
   .kw .kwc{grid-template-columns:1fr;row-gap:4px}
   .kw .kwe{max-width:100%}
-  .sidetabs{flex:0 0 68px;gap:5px;padding:2px 0 12px}
-  .stab{font-size:9px;padding:6px 3px;border-radius:11px;gap:3px;line-height:1.25}
-  .stab .slb{word-break:keep-all;overflow-wrap:normal;hyphens:none}
+
 }
 /* side tabs (course) */
 .cwrap{display:flex;gap:10px;align-items:flex-start}
@@ -578,6 +576,13 @@ html[data-theme="dark"] .motivday{background:#16233d;border-color:var(--line)}
 .dictchips .chip{white-space:nowrap;font-family:inherit;cursor:pointer}
 .dictchips .chip.on{background:#2f6fed;color:#fff;border-color:#2f6fed}
 .tt,h1,.mem-k,.eq,.pt-q{unicode-bidi:plaintext}
+
+/* mobile: keep the lecture sidebar labels on whole words */
+@media (max-width:600px){
+  #app .sidetabs{flex:0 0 70px}
+  #app .sidetabs .stab{font-size:9px;padding:6px 3px;line-height:1.25}
+  #app .sidetabs .stab .slb{word-break:normal;overflow-wrap:normal;hyphens:none}
+}
 </style>
 </head>
 <body>
