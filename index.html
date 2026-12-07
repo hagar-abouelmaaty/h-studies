@@ -462,6 +462,22 @@ html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
 .motiv{margin:14px 0 22px;scroll-margin-top:64px}
 .mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
 html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+/* exam camp */
+.camp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.camplbl{font-weight:800;font-size:15px;margin:2px 0 8px}
+.cinput{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-family:inherit;min-height:48px}
+.pwrap{margin:14px 0 6px}
+.ptop{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.pbar{height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.campdays{font-weight:800;font-size:14.5px;margin:12px 0 6px;color:var(--accent)}
+.daylist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.dayrow{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.dnum{flex:0 0 62px;font-weight:800;font-size:12.5px;line-height:1.3}
+.dnum .ddate{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+.dwhat{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.7}
+.dwhat a{color:var(--accent);font-weight:700;text-decoration:none}
+html[data-theme="dark"] .camp,html[data-theme="dark"] .dayrow{background:var(--card);border-color:var(--line)}
 .motivday{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0 10px}
 .motivday .mdk{font-size:11.5px;font-weight:800;letter-spacing:.4px;color:var(--accent);margin-bottom:6px}
 .motivday .mdt{font-size:17.5px;line-height:1.8;font-weight:700;color:var(--ink)}
@@ -1330,6 +1346,7 @@ function renderPlan(cid) {
   const c = course(cid);
   const app = courseShell(cid, 'plan', t('planTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'خطة المراجعة — ٣ مرات'));
+  app.appendChild(campBlock(cid));
   app.appendChild(el('div', 'note', 'كل محاضرة بترجع لها ٣ مرات: أول مرة بعد القراءة، تاني مرة بعد ٣ أيام، تالت مرة قبل الامتحان. علّمي كل مرة تخلصيها.'));
   const passes = ['١', '٢', '٣'];
   (c.lectures || []).forEach(L => {
@@ -1348,6 +1365,53 @@ function renderPlan(cid) {
   const n = (c.lectures || []).length * 3;
   const d = Object.keys(plan).filter(k => plan[k]).length;
   app.appendChild(el('div', 'foot', `خلصتي ${d} من ${n}`));
+}
+
+
+/* ============ exam camp ============ */
+function examDate(cid) { const m = LS.get('exams', {}); return m[cid] || ''; }
+function setExamDate(cid, v) { const m = LS.get('exams', {}); if (v) m[cid] = v; else delete m[cid]; LS.set('exams', m); }
+function todayISO() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function dayDiff(a, b) { const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00'); return Math.round((B - A) / 86400000); }
+function campBlock(cid) {
+  const c = course(cid), lecs = c.lectures || [];
+  const box = el('div', 'camp');
+  const cur = examDate(cid);
+  box.appendChild(el('div', 'kicker', 'معسكر المادة'));
+  const lbl = el('div', 'camplbl', cur ? 'امتحان ' + c.ar + ': ' + cur : 'حددي تاريخ امتحان ' + c.ar + ' (اختياري)');
+  box.appendChild(lbl);
+  const inp = document.createElement('input');
+  inp.type = 'date'; inp.className = 'cinput'; inp.value = cur;
+  inp.onchange = () => { setExamDate(cid, inp.value); route(); };
+  box.appendChild(inp);
+
+  const doneN = lecs.filter(L => done[L.id]).length;
+  const total = lecs.length;
+  const pct = total ? Math.round(doneN * 100 / total) : 0;
+  const pw = el('div', 'pwrap');
+  pw.innerHTML = `<div class="ptop"><span>خلصتي ${arN(doneN)} من ${arN(total)} محاضرة</span><span>${arN(pct)}٪</span></div><div class="pbar"><i style="width:${pct}%"></i></div>`;
+  box.appendChild(pw);
+
+  if (!cur) { box.appendChild(el('div', 'note', 'من غير تاريخ، التطبيق شغال عادي. أول ما تحطي التاريخ هعملك خطة يوم بيوم.')); return box; }
+  const left = dayDiff(todayISO(), cur);
+  if (left < 0) { box.appendChild(el('div', 'note warn', 'تاريخ الامتحان عدّى. غيّريه لو لسه قدامك امتحان.')); return box; }
+  const remaining = lecs.filter(L => !done[L.id]);
+  const days = Math.max(left, 1);
+  box.appendChild(el('div', 'campdays', left === 0 ? 'الامتحان النهاردة. راجعي أهم ١٠ بس.' : `فاضل ${arN(left)} يوم للامتحان · ${arN(remaining.length)} محاضرة لسه`));
+  if (!remaining.length) { box.appendChild(el('div', 'note', 'خلصتي كل المحاضرات. راجعي الكروت وأهم ١٠.')); return box; }
+  const per = Math.ceil(remaining.length / days);
+  const list = el('div', 'daylist');
+  for (let i = 0; i < days && i < 40; i++) {
+    const chunk = remaining.slice(i * per, (i + 1) * per);
+    if (!chunk.length) break;
+    const dt = new Date(todayISO() + 'T00:00:00'); dt.setDate(dt.getDate() + i);
+    const dstr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    const row = el('div', 'dayrow');
+    row.innerHTML = `<div class="dnum">${i === 0 ? 'النهاردة' : i === 1 ? 'بكرة' : 'يوم ' + arN(i + 1)}<span class="ddate">${dstr}</span></div><div class="dwhat">${chunk.map(L => `<a href="#/c/${cid}/${L.id}">محاضرة ${arN(L.n)}</a>`).join('، ')}</div>`;
+    list.appendChild(row);
+  }
+  box.appendChild(list);
+  return box;
 }
 
 /* ============ top 10 sheet ============ */
