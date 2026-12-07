@@ -317,6 +317,8 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .qsum-list{margin:10px 0}
 .qsum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 .qsum-q{font-weight:800;color:#12306e;font-size:16px;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.qsum-q .qtxt{flex:1 1 auto;min-width:0;unicode-bidi:plaintext}
+table.cmp{table-layout:fixed;width:100%}
 .qsum-a{margin-top:7px;font-size:15.5px;color:#2a3350;line-height:1.8}
 .qnum{flex:0 0 auto;background:#eef3ff;color:#2f6fed;border-radius:8px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
 .pts{margin:10px 0}
@@ -1425,7 +1427,7 @@ function renderLecture(cid, lid) {
     L.summary.forEach((p, k) => {
       const d = el('div', 'qsum');
       if (typeof p === 'string') d.innerHTML = `<div class="qsum-a">${p}</div>`;
-      else d.innerHTML = `<div class="qsum-q"><span class="qnum">${k + 1}</span>${p.q}</div><div class="qsum-a">${p.a}</div>`;
+      else d.innerHTML = `<div class="qsum-q"><span class="qnum">${k + 1}</span><span class="qtxt">${p.q}</span></div><div class="qsum-a">${p.a}</div>`;
       s.appendChild(d);
     });
     if (L.mnemonics && L.mnemonics.length) {
