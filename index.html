@@ -178,7 +178,7 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .score .pct{font-size:16px;opacity:.9}
 .mcq.bad{border-color:#f3c0c0}
 /* flashcards */
-.flash{background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
+.flash{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
 .flash .fe{direction:ltr;text-align:center;font-family:Georgia,serif;font-weight:700;font-size:22px;color:#12306e}
 .flash .fa{font-size:19px;font-weight:700;color:var(--green);text-align:center}
 .flash .fh{font-size:14px;color:var(--muted)}
@@ -223,7 +223,7 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .score .pct{font-size:16px;opacity:.9}
 .mcq.bad{border-color:#f3c0c0}
 /* flashcards */
-.flash{background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
+.flash{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
 .flash .fe{direction:ltr;text-align:center;font-family:Georgia,serif;font-weight:700;font-size:22px;color:#12306e}
 .flash .fa{font-size:19px;font-weight:700;color:var(--green);text-align:center}
 .flash .fh{font-size:14px;color:var(--muted)}
@@ -272,7 +272,7 @@ hr{border:none;border-top:1px solid var(--line);margin:22px 0}
 .score .pct{font-size:16px;opacity:.9}
 .mcq.bad{border-color:#f3c0c0}
 /* flashcards */
-.flash{background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
+.flash{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;background:#fff;border:1px solid var(--line);border-radius:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:14px 0;box-shadow:0 6px 20px rgba(23,32,58,.07);cursor:pointer}
 .flash .fe{direction:ltr;text-align:center;font-family:Georgia,serif;font-weight:700;font-size:22px;color:#12306e}
 .flash .fa{font-size:19px;font-weight:700;color:var(--green);text-align:center}
 .flash .fh{font-size:14px;color:var(--muted)}
@@ -1404,8 +1404,13 @@ function renderCards(cid) {
   app.appendChild(el('h1', '', 'كروت المصطلحات'));
   app.appendChild(el('div', 'muted small', `${arN(CARD.i + 1)} من ${arN(deck.length)} · محاضرة ${arN(k.lec)}`));
   const card = el('div', 'flash');
-  card.innerHTML = CARD.show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div>`;
-  card.onclick = () => { CARD.show = !CARD.show; route(); };
+  card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', 'اقلب الكارت');
+  const paint = () => { card.innerHTML = CARD.show ? `<div class="fe">${k.en}</div><div class="fa">${k.ar}</div>` : `<div class="fe">${k.en}</div>`; card.classList.toggle('flipped', CARD.show); };
+  paint();
+  const flip = () => { CARD.show = !CARD.show; paint(); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
   app.appendChild(card);
   const row = el('div', 'nav2');
   const b1 = el('button', 'btn ghost', '‹ السابق'); b1.onclick = () => { CARD.i = (CARD.i - 1 + deck.length) % deck.length; CARD.show = false; route(); };
