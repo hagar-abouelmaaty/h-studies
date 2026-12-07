@@ -1352,10 +1352,6 @@ function renderLecture(cid, lid) {
   const arr = c.lectures, i = arr.indexOf(L);
   setTop(LANG === 'en' ? 'Lecture ' + arN(L.n) : `محاضرة ${arN(L.n)}`, `#/c/${cid}`); setTabs('#/');
   const app = $('#app'); app.innerHTML = '';
-  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
-  A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
-  A.appendChild(audioBlock(cid + '-' + L.id));
-
   const LAYOUT = el('div', 'cwrap');
   const LNAV = el('nav', 'sidetabs');
   const LMAIN = el('div', 'cmain');
@@ -1368,6 +1364,10 @@ function renderLecture(cid, lid) {
     b.onclick = () => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     LNAV.appendChild(b);
   });
+  A.appendChild(el('div', 'muted small', `${cname(c)} · ${T('محاضرة')} ${arN(L.n)}`));
+  A.appendChild(el('h1', '', `<span style="direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:22px;line-height:1.35">${ltitle(L)}</span>`));
+  A.appendChild(audioBlock(cid + '-' + L.id));
+
 
   if (L.summary && L.summary.length) {
     A.appendChild(sec_head('s-sum', 'الخلاصة سؤال وجواب'));
