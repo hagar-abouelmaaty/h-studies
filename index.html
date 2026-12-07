@@ -41,6 +41,7 @@ header.top{
 .back{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:46vw;white-space:nowrap;overflow:hidden}
 .back:active{transform:scale(.97)}
 .top-title{font-size:15px;font-weight:800;color:var(--muted);flex:1 1 0;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar.lk .top-title{padding-left:32px}
 h1{font-size:28px;line-height:1.45;margin:18px 0 6px;font-weight:800;letter-spacing:-.2px}
 h2{font-size:21px;margin:30px 0 12px;font-weight:800}
 h3{font-size:18px;margin:22px 0 10px;font-weight:800}
@@ -1857,6 +1858,7 @@ function scheduleDir() {
 function syncLock() {
   var lb = document.getElementById('lockbtn'); if (!lb) return;
   lb.style.display = document.querySelector('.back') ? 'none' : 'flex';
+  var tb = document.getElementById('topbar'); if (tb) tb.classList.toggle('lk', lb.style.display !== 'none');
 }
 
 /* EN mode: drop Arabic-only text blocks left over from older data (rule: English screen stays English) */
