@@ -447,6 +447,22 @@ html[data-theme="dark"] .pdflink{background:var(--card);border-color:var(--line)
 .vidlink .ps{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .vidlink .vsrc{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);padding:4px 7px;border-radius:8px;font-family:Inter,system-ui,sans-serif}
 html[data-theme="dark"] .vidlink{background:var(--card);border-color:var(--line);color:var(--ink)}
+/* side tabs (course) */
+.cwrap{display:flex;gap:10px;align-items:flex-start}
+.sidetabs{position:sticky;top:56px;flex:0 0 76px;display:flex;flex-direction:column;gap:6px;padding:4px 0 18px}
+.stab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 3px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--muted);text-decoration:none;font-weight:700;font-size:10px;line-height:1.15;text-align:center}
+.stab .sic{display:flex;align-items:center;justify-content:center;height:22px}
+.stab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stab.on .sic svg{stroke:#fff}
+.cmain{flex:1 1 auto;min-width:0}
+html[data-theme="dark"] .stab{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .stab.on{background:var(--accent);color:#fff}
+.iconbtn.lang{font-size:12px;font-weight:800;letter-spacing:.02em;min-width:40px;justify-content:center;font-family:Inter,system-ui,sans-serif}
+/* motivational */
+.motiv{margin:14px 0 22px;scroll-margin-top:64px}
+.mcard{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0;font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
+html[data-theme="dark"] .mcard{background:var(--card);border-color:var(--line);border-right-color:var(--accent)}
+.motivlink{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-weight:800;font-size:14.5px;color:var(--accent);text-decoration:none}
 
 </style>
 </head>
@@ -539,6 +555,20 @@ const arN = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const LS = { get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch (e) { } } };
 let done = LS.get('done', {});
 let plan = LS.get('plan', {});
+/* ============ language (chrome only) ============ */
+let LANG = LS.get('lang', 'ar');
+const T = {
+  home:['الرئيسية','Home'], essay:['المقالي','Essays'], guide:['الدليل','Guide'],
+  lec:['المحاضرات','Lectures'], sec:['السكاشن','Sections'], exam:['امتحان','Exam'],
+  cards:['كروت','Cards'], plan:['خطة المراجعة','Study plan'], top:['أهم ١٠','Top 10'],
+  back:['‹ رجوع','‹ Back'], settings:['الإعدادات','Settings'], examMode:['وضع الامتحان','Exam mode'],
+  midBank:['بنك الميدتيرم','Midterm bank'], cardsTitle:['كروت المصطلحات','Flashcards'],
+  planTitle:['خطة المراجعة','Study plan'], topTitle:['أهم ١٠ نقط','Top 10 points'],
+  guideTitle:['إزاي تذاكري من التطبيق','How to study with the app'],
+  essayTitle:['المقالي','Essays'], searchTitle:['بحث','Search'], done:['تم','Done'], openTxt:['فتح','Open']
+};
+function t(k){ const v = T[k]; return v ? v[LANG === 'en' ? 1 : 0] : k; }
+function setLang(l){ LANG = l; LS.set('lang', l); route(); }
 const isDone = id => !!done[id];
 function toggleDone(id) { done[id] = !done[id]; LS.set('done', done); route(); }
 const AUDIO = window.AUDIO || {};
@@ -547,6 +577,8 @@ const ICONS = {
  mid: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
  cards: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>',
  plan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
+ lec: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ sec: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5l4 9a2 2 0 0 1-1.8 3H6.8A2 2 0 0 1 5 17l4-9z"/><path d="M7 14h10"/></svg>',
  top: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'
 };
 function course(id) { return DB.courses.find(c => c.id === id); }
@@ -694,9 +726,9 @@ function renderSearch() {
 
 /* ============ settings ============ */
 function renderSettings() {
-  setTop('الإعدادات', '#/'); setTabs('');
+  setTop(t('settings'), '#/'); setTabs('');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', 'الإعدادات'));
+  app.appendChild(el('h1', '', t('settings')));
 
   const th = el('div', 'row');
   th.innerHTML = `<div style="flex:1"><div class="rl">الوضع الليلي</div><div class="rd">خلفية غامقة مريحة للعين بالليل</div></div><button class="sw ${LS.get('theme', 'light') === 'dark' ? 'on' : ''}" aria-label="الوضع الليلي"></button>`;
@@ -757,14 +789,16 @@ window.addEventListener('hashchange', route);
 /* ============ chrome ============ */
 function setTop(title, backHash) {
   const t = $('#topbar'); t.innerHTML = '';
-  if (backHash) { const b = el('a', 'back', '‹ رجوع'); b.href = backHash; t.appendChild(b); }
+  if (backHash) { const b = el('a', 'back', t('back')); b.href = backHash; t.appendChild(b); }
   t.appendChild(el('div', 'top-title', title || ''));
   const srch = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'); srch.href = '#/search';
   const gear = el('a', 'iconbtn', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'); gear.href = '#/settings';
-  t.appendChild(srch); t.appendChild(gear);
+  const lang = el('button', 'iconbtn lang', LANG === 'en' ? 'ع' : 'EN');
+  lang.setAttribute('aria-label', 'language'); lang.onclick = () => setLang(LANG === 'en' ? 'ar' : 'en');
+  t.appendChild(lang); t.appendChild(srch); t.appendChild(gear);
 }
 function setTabs(active) {
-  const tabs = [['#/', 'الرئيسية'], ['#/essay', 'المقالي'], ['#/guide', 'الدليل']];
+  const tabs = [['#/', t('home')], ['#/essay', t('essay')], ['#/guide', t('guide')]];
   $('#tabbar').innerHTML = tabs.map(([h, n]) => `<a href="${h}" class="${active === h ? 'on' : ''}"><span class="i">${h === active ? '●' : '○'}</span>${n}</a>`).join('');
 }
 function jump(list) {
@@ -785,6 +819,9 @@ function renderHome() {
     <p style="margin-top:10px;font-size:13.5px;opacity:.9">${arN(totalLec)} محاضرة · خلصتي ${arN(doneCount)}</p>`));
   app.appendChild(searchBar());
   const rz = resumeCard(); if (rz) app.appendChild(rz);
+  const ml = el('a', 'motivlink', '<span>لو حسيتي إنك تايهة</span><span style="opacity:.6">‹</span>');
+  ml.href = '#/guide?to=motiv';
+  app.appendChild(ml);
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
   tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(T => {
     const label = Y.n ? `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(T.n)}` : P.ar;
@@ -819,24 +856,39 @@ function renderHome() {
   app.appendChild(el('div', 'foot', 'شغال من غير نت · اعمليله Add to Home Screen'));
 }
 
+/* ============ course shell (side tabs) ============ */
+function courseNav(cid, active) {
+  const c = course(cid);
+  const defs = [['lec', t('lec'), ICONS.lec]];
+  if ((c.sections || []).length) defs.push(['sec', t('sec'), ICONS.sec]);
+  defs.push(['exam', t('exam'), ICONS.exam], ['cards', t('cards'), ICONS.cards], ['plan', t('plan'), ICONS.plan], ['top', t('top'), ICONS.top]);
+  const nav = el('nav', 'sidetabs');
+  defs.forEach(([k, l, ic]) => {
+    const a = el('a', 'stab' + (active === k ? ' on' : ''));
+    a.href = `#/c/${cid}/${k}`;
+    a.innerHTML = `<span class="sic">${ic}</span><span class="slb">${l}</span>`;
+    nav.appendChild(a);
+  });
+  return nav;
+}
+function courseShell(cid, active, title, back) {
+  setTop(title, back); setTabs('#/');
+  const app = $('#app'); app.innerHTML = '';
+  const wrap = el('div', 'cwrap');
+  wrap.appendChild(courseNav(cid, active));
+  const main = el('div', 'cmain');
+  wrap.appendChild(main); app.appendChild(wrap);
+  return main;
+}
+
 /* ============ course ============ */
 function renderCourse(cid, tab) {
   const c = course(cid);
   if (!c || !c.ready) { location.hash = '#/'; return; }
-  setTop(c.ar, '#/'); setTabs('#/');
-  const app = $('#app'); app.innerHTML = '';
+  const app = courseShell(cid, tab || 'lec', c.ar, '#/');
   app.appendChild(el('h1', '', c.ar));
   app.appendChild(el('div', 'muted small', `${c.name} · ${c.code || ''}<br>${c.teacher || ''}`));
-  const tabs = el('div', 'tabs');
-  const tabDefs = [['lec', `المحاضرات (${arN((c.lectures || []).length)})`]];
-  if ((c.sections || []).length) tabDefs.push(['sec', `السكاشن (${arN((c.sections || []).length)})`]);
-  tabDefs.push(['exam', 'امتحان'], ['cards', 'كروت'], ['plan', 'خطة المراجعة'], ['top', 'أهم ١٠']);
-  tabDefs.forEach(([k, l]) => {
-    const a = el('a', 'tab' + (tab === k ? ' on' : ''), l);
-    a.href = k === 'lec' || k === 'sec' ? `#/c/${cid}/${k}` : `#/c/${cid}/${k}`;
-    tabs.appendChild(a);
-  });
-  app.appendChild(tabs);
+
   const list = tab === 'sec' ? (c.sections || []) : (c.lectures || []);
   list.forEach(x => {
     const a = el('a', 'item'); a.href = `#/c/${cid}/${x.id}`;
@@ -1176,8 +1228,7 @@ function buildBank(cid, kind) {
 }
 function renderExam(cid, kind) {
   const c = course(cid);
-  setTop(kind === 'mid' ? 'بنك الميدتيرم' : 'وضع الامتحان', `#/c/${cid}`); setTabs('#/');
-  const app = $('#app'); app.innerHTML = '';
+  const app = courseShell(cid, 'exam', kind === 'mid' ? t('midBank') : t('examMode'), `#/c/${cid}`);
   if (!EXAM || EXAM.cid !== cid || EXAM.kind !== kind || EXAM.finished) {
     const bank = buildBank(cid, kind);
     if (!bank.length) { app.appendChild(el('div', 'empty', 'البنك لسه بيتجهز')); return; }
@@ -1231,8 +1282,7 @@ function renderExam(cid, kind) {
 let CARD = null;
 function renderCards(cid) {
   const c = course(cid);
-  setTop('كروت المصطلحات', `#/c/${cid}`); setTabs('#/');
-  const app = $('#app'); app.innerHTML = '';
+  const app = courseShell(cid, 'cards', t('cardsTitle'), `#/c/${cid}`);
   const deck = [];
   (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => deck.push({ ...k, lec: L.n })));
   (c.sections || []).forEach(S => (S.keywords || []).forEach(k => deck.push({ ...k, lec: 'س' + S.n })));
@@ -1255,8 +1305,7 @@ function renderCards(cid) {
 /* ============ review plan ============ */
 function renderPlan(cid) {
   const c = course(cid);
-  setTop('خطة المراجعة', `#/c/${cid}`); setTabs('#/');
-  const app = $('#app'); app.innerHTML = '';
+  const app = courseShell(cid, 'plan', t('planTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'خطة المراجعة — ٣ مرات'));
   app.appendChild(el('div', 'note', 'كل محاضرة بترجع لها ٣ مرات: أول مرة بعد القراءة، تاني مرة بعد ٣ أيام، تالت مرة قبل الامتحان. علّمي كل مرة تخلصيها.'));
   const passes = ['١', '٢', '٣'];
@@ -1281,8 +1330,7 @@ function renderPlan(cid) {
 /* ============ top 10 sheet ============ */
 function renderTop(cid) {
   const c = course(cid);
-  setTop('أهم ١٠ نقط', `#/c/${cid}`); setTabs('#/');
-  const app = $('#app'); app.innerHTML = '';
+  const app = courseShell(cid, 'top', t('topTitle'), `#/c/${cid}`);
   app.appendChild(el('h1', '', 'ورقة أهم ١٠ نقط قبل الامتحان'));
   app.appendChild(el('div', 'muted small', 'اقرأيها في آخر ساعة قبل الامتحان.'));
   (c.lectures || []).forEach(L => {
@@ -1332,9 +1380,21 @@ function renderEssayIndex() {
 
 /* ============ guide ============ */
 function renderGuide() {
-  setTop('الدليل', '#/'); setTabs('#/guide');
+  setTop(t('guide'), '#/'); setTabs('#/guide');
   const app = $('#app'); app.innerHTML = '';
-  app.appendChild(el('h1', '', 'إزاي تذاكري من التطبيق'));
+  app.appendChild(el('h1', '', t('guideTitle')));
+  const mbox = el('div', 'motiv');
+  mbox.id = 'motiv';
+  mbox.appendChild(el('div', 'kicker', 'لو حسيتي إنك تايهة'));
+  mbox.innerHTML += `    <div class="mcard">إنتِ هاجر. عدّى عليك سنين صعبة وإنتِ لسه هنا. ده مش حظ، ده إنك مبطلتيش.</div>
+    <div class="mcard">إنتِ مش بتذاكري عشان تعدّي مادة. إنتِ بتذاكري عشان تخرجي من مكان وتحطي نفسك في مكان تاني.</div>
+    <div class="mcard">فيه حاجة إنتِ شايلاها في دماغك من سنين، وكل محاضرة بتقربك منها.</div>
+    <div class="mcard">مفيش حد بيعدّ الوقت غيرك، ومفيش حد هيقيس تعبك غيرك.</div>
+    <div class="mcard">لو حسيتي إنك ورا، إنتِ مش ورا. إنتِ في مكان غيرك مش هيوصله.</div>
+    <div class="mcard">متقارنيش نفسك باللي حواليك. هم مش شايلين اللي إنتِ شايلاه.</div>
+    <div class="mcard">خطوة واحدة كفاية. المحاضرة اللي بعدها، مش المادة كلها.</div>
+    <div class="mcard">وإنتِ مش لوحدك في ده.</div>`;
+  app.appendChild(mbox);
   const ol = el('ol', 'steps');
   [
     ['١. الخلاصة بالعربي', 'اقرأيها مرة بسرعة، بعدين مرة تانية وانتي ماسكة قلم. أي مصطلح إنجليزي متحفظيهوش من غير ما تفهمي معناه بالعربي.'],
@@ -1348,7 +1408,9 @@ function renderGuide() {
   app.appendChild(ol);
   app.appendChild(el('div', 'note', '<b>الملف شغال من غير نت.</b> اعمليله Add to Home Screen أو bookmark، وافتحيه من متصفح الموبايل.'));
   app.appendChild(el('div', 'note warn', '<b>قاعدة مهمة:</b> كل الكلام هنا من محاضرات د. رامي الشاذلي وسكاشن د. أميرة عطلم نفسها. مفيش حاجة من برّه المحاضرات، فلو حصل خلاف بين الكلام ده والملزمة، الملزمة هي الأصل.'));
+  app.appendChild(el('div', 'note', '<b>تصميم التطبيق:</b> هاجر صالح — الفكرة والتصميم وترتيب المحتوى.'));
   app.appendChild(el('div', 'foot', 'بالتوفيق ❤'));
+  if (/to=motiv/.test(location.hash)) setTimeout(() => { const m = document.getElementById('motiv'); if (m) m.scrollIntoView({ block: 'start' }); }, 120);
 }
 
 /* ============ boot ============ */
