@@ -699,7 +699,7 @@ function searchBar() {
 
 /* ============ search ============ */
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/يز/g, 'از').replace(/\s+/g, ' ').trim(); }
 function strip(h) { const d = document.createElement('div'); d.innerHTML = h == null ? '' : String(h); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 let IDX = null;
 function buildIndex() {
@@ -740,7 +740,11 @@ function xmap() {
   if (XMAP) return XMAP;
   XMAP = {};
   const add = (a, b) => { if (!a || !b) return; (XMAP[a] = XMAP[a] || []).push(b); (XMAP[b] = XMAP[b] || []).push(a); };
-  DB.courses.forEach(c => (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => add(norm(k.ar), norm(k.en)))));
+  DB.courses.forEach(c => (c.lectures || []).forEach(L => (L.keywords || []).forEach(k => {
+    add(norm(k.ar), norm(k.en));
+    const aw = norm(k.ar).split(' '), ew = norm(k.en).split(' ');
+    aw.forEach(x => { if (x.length > 3) ew.forEach(y => { if (y.length > 3) add(x, y); }); });
+  })));
   return XMAP;
 }
 function searchAll(q) {
