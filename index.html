@@ -626,7 +626,7 @@ const cntT = n => pl(n, 'مصطلح واحد', 'مصطلحين', 'مصطلحات
 const cntS = n => pl(n, 'سكشن واحد', 'سكشنين', 'سكاشن', 'سكشن', 'section', 'sections');
 const ORD = { 1: 'الأولى', 2: 'الثانية', 3: 'الثالثة', 4: 'الرابعة', 5: 'الخامسة', 6: 'السادسة', 7: 'السابعة', 8: 'الثامنة', 9: 'التاسعة', 10: 'العاشرة', 11: 'الحادية عشرة', 12: 'الثانية عشرة' };
 const arOrd = n => ORD[n] || ('رقم ' + arN(n));
-const arN = v => { const n = Number(v); if (!isFinite(n)) return '—'; const t = String(v); return LANG === 'en' ? t.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); };
+const arN = v => { if (v == null || (typeof v === 'number' && !isFinite(v))) return '—'; const t = String(v); return LANG === 'en' ? t.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); };
 const LS = { get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch (e) { } } };
 let done = LS.get('done', {});
 let plan = LS.get('plan', {});
@@ -1015,7 +1015,7 @@ function renderHome() {
   app.appendChild(tools);
   const tree = (DB.programs && DB.programs.length) ? DB.programs : [{ id: 'all', ar: 'المواد', years: [{ n: 0, terms: [{ n: 0, courseIds: DB.courses.map(c => c.id) }] }] }];
   tree.forEach(P => (P.years || []).forEach(Y => (Y.terms || []).forEach(TM => {
-    const label = Y.n ? (LANG === 'en' ? `${P.en || P.ar} level ${arN(Y.n)} Semester ${arN(T.n)}` : `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(TM.n)}`) : (LANG === 'en' ? (P.en || P.ar) : P.ar);
+    const label = Y.n ? (LANG === 'en' ? `${P.en || P.ar} level ${arN(Y.n)} Semester ${arN(TM.n)}` : `${P.ar} · سنة ${arN(Y.n)} · ترم ${arN(TM.n)}`) : (LANG === 'en' ? (P.en || P.ar) : P.ar);
     app.appendChild(el('div', 'kicker', label));
     const g = el('div', 'grid');
     (TM.courseIds || []).forEach(id => {
