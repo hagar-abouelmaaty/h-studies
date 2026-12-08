@@ -1955,7 +1955,7 @@ function route0() {
     if (k === 'drillimg') return renderDrillImg(cid);
     if (k === 'drawdrill') return renderDrawDrill(cid);
     if (k === 'cards') return renderCards(cid);
-    if (k === 'qbank') return renderQBank(cid);
+    if (k === 'qbank') return (cid === 'emb') ? renderTBank(cid, 'sec') : renderQBank(cid);
     if (k === 'tbsec' || k === 'tblec') return (cid === 'emb') ? renderTBank(cid, k === 'tbsec' ? 'sec' : 'lec') : renderCourseHome(cid);
     if (k === 'plan') return renderPlan(cid);
     if (k === 'top') return renderTop(cid);
@@ -2265,7 +2265,7 @@ function renderCourse(cid, tab) {
   });
   if (!list.length) app.appendChild(el('div', 'empty', 'السكاشن هتتضاف بعد ما المحاضرات تخلص'));
   const _qb = (window.QBANK || {})[cid];
-  if (isSec && _qb) {
+  if (isSec && _qb && cid !== 'emb') {
     const nQ = _qb.secs.reduce((s, g) => s + g.items.length, 0);
     const qa = el('a', 'item');
     qa.href = `#/c/${cid}/qbank`;
@@ -2278,7 +2278,8 @@ function renderCourse(cid, tab) {
   if (cid === 'emb' && (window.TBANK || {})[isSec ? 'sec' : 'lec']) {
     const tb = el('a', 'item');
     tb.href = `#/c/${cid}/${isSec ? 'tbsec' : 'tblec'}`;
-    const nQ = window.TBANK[isSec ? 'sec' : 'lec'].length;
+    const _qbq = (isSec && (window.QBANK || {})[cid]) ? window.QBANK[cid].secs.reduce((s2, g) => s2 + g.items.length, 0) : 0;
+    const nQ = window.TBANK[isSec ? 'sec' : 'lec'].length + _qbq;
     tb.innerHTML = `<div class="num" style="background:#2f6fed;color:#fff">?</div><div style="flex:1;min-width:0">
       <div class="tt">${LANG === 'en' ? 'Test bank' : 'بنك الأسئلة'}</div>
       <div class="muted small" style="margin-top:4px">${nQ} ${LANG === 'en' ? 'questions' : 'سؤال'}</div></div>`;
@@ -2287,6 +2288,22 @@ function renderCourse(cid, tab) {
 }
 
 /* ============ course question banks (JSON) ============ */
+function qbCardHTML(it, en, chip) {
+  let h = `<div class="tbnum">${chip}</div><div class="tbq-t" dir="${en ? 'ltr' : 'rtl'}">${tbBold(en ? it.qEn : it.qAr)}</div>`;
+  if (it.type === 'mcq') {
+    h += `<div class="tbopts" dir="${en ? 'ltr' : 'rtl'}">` + (it.opts || []).map(o =>
+      `<div class="tbopt">${String(o.id).toUpperCase()}) ${tbBold(en ? o.en : o.ar)}</div>`).join('') + `</div>`;
+    const ok = (it.opts || []).find(o => o.id === it.okId);
+    let body = `<b>${en ? 'Answer: ' : 'الإجابة: '}</b>` + (ok ? String(ok.id).toUpperCase() + ') ' + tbBold(en ? ok.en : ok.ar) : '');
+    const why = en ? (it.whyEn || '') : (it.whyAr || '');
+    if (why) body += '\n' + tbBold(why);
+    h += `<details class="tbd"><summary>${en ? 'Show answer' : 'شوف الإجابة'}</summary><div class="tba" dir="${en ? 'ltr' : 'rtl'}">${tbBullet(body)}</div></details>`;
+  } else {
+    const a = en ? (it.aEn || '') : (it.aAr || '');
+    h += `<details class="tbd"><summary>${en ? 'Show answer' : 'شوف الإجابة'}</summary><div class="tba" dir="${en ? 'ltr' : 'rtl'}">${tbBullet(tbBold(a))}</div></details>`;
+  }
+  return h;
+}
 function renderQBank(cid) {
   const B = (window.QBANK || {})[cid];
   if (!B) { location.hash = '#/c/' + cid + '/sec'; return; }
@@ -2303,20 +2320,7 @@ function renderQBank(cid) {
     g.items.forEach(it => {
       total++;
       const card = el('div', 'card tbq');
-      let h = `<div class="tbnum">${it.n}</div><div class="tbq-t" dir="${en ? 'ltr' : 'rtl'}">${tbBold(en ? it.qEn : it.qAr)}</div>`;
-      if (it.type === 'mcq') {
-        h += `<div class="tbopts" dir="${en ? 'ltr' : 'rtl'}">` + (it.opts || []).map(o =>
-          `<div class="tbopt">${String(o.id).toUpperCase()}) ${tbBold(en ? o.en : o.ar)}</div>`).join('') + `</div>`;
-        const ok = (it.opts || []).find(o => o.id === it.okId);
-        let body = `<b>${en ? 'Answer: ' : 'الإجابة: '}</b>` + (ok ? String(ok.id).toUpperCase() + ') ' + tbBold(en ? ok.en : ok.ar) : '');
-        const why = en ? (it.whyEn || '') : (it.whyAr || '');
-        if (why) body += '\n' + tbBold(why);
-        h += `<details class="tbd"><summary>${en ? 'Show answer' : 'شوف الإجابة'}</summary><div class="tba" dir="${en ? 'ltr' : 'rtl'}">${tbBullet(body)}</div></details>`;
-      } else {
-        const a = en ? (it.aEn || '') : (it.aAr || '');
-        h += `<details class="tbd"><summary>${en ? 'Show answer' : 'شوف الإجابة'}</summary><div class="tba" dir="${en ? 'ltr' : 'rtl'}">${tbBullet(tbBold(a))}</div></details>`;
-      }
-      card.innerHTML = h;
+      card.innerHTML = qbCardHTML(it, en, it.n);
       app.appendChild(card);
     });
   });
@@ -2337,9 +2341,30 @@ function renderTBank(cid, kind) {
   app.appendChild(el('div', 'muted small', cname(c)));
   app.appendChild(el('h1', '', en ? (kind === 'sec' ? 'Sections test bank' : 'Lectures test bank') : (kind === 'sec' ? 'بنك أسئلة السكاشن' : 'بنك أسئلة المحاضرات')));
   let lastGrp = null;
+  const _qbm = (kind === 'sec' && (window.QBANK || {})[cid]) ? window.QBANK[cid] : null;
+  const _newBy = {};
+  if (_qbm) _qbm.secs.forEach(g => { _newBy[g.n] = g.items; });
+  const _maxQ = {};
+  data.forEach(it => {
+    const p = String(it.n).split('.');
+    if (p.length === 2) { const s = +p[0], q = +p[1]; if (isFinite(s) && isFinite(q)) _maxQ[s] = Math.max(_maxQ[s] || 0, q); }
+  });
+  const _secOf = g => { const m = String(g || '').match(/(\d+)/); return m ? +m[1] : null; };
+  const _flush = g => {
+    const s = _secOf(g);
+    const items = s && _newBy[s];
+    if (!items) return;
+    delete _newBy[s];
+    items.forEach((it, i) => {
+      const card = el('div', 'card tbq');
+      card.innerHTML = qbCardHTML(it, en, s + '.' + ((_maxQ[s] || 0) + i + 1));
+      app.appendChild(card);
+    });
+  };
   data.forEach(it => {
     const grp = en ? it.grpEn : it.grpAr;
     if (grp && grp !== lastGrp) {
+      if (lastGrp !== null) _flush(lastGrp);
       app.appendChild(sec_head('tb-' + it.n, grp));
       lastGrp = grp;
     }
@@ -2355,7 +2380,22 @@ function renderTBank(cid, kind) {
       </details>`;
     app.appendChild(card);
   });
-  app.appendChild(el('div', 'foot', en ? `${data.length} questions` : `${data.length} سؤال`));
+  if (_qbm) {
+    if (lastGrp !== null) _flush(lastGrp);
+    Object.keys(_newBy).forEach(k => {
+      const items = _newBy[k];
+      const s = sec(cid, 's' + k);
+      const ttl = s ? (en ? (s.titleEn || s.titleAr || '') : (s.titleAr || s.titleEn || '')) : '';
+      app.appendChild(sec_head('tbx-' + k, (en ? 'Section ' : 'القسم ') + k + (ttl ? ' — ' + ttl : '')));
+      items.forEach((it, i) => {
+        const card = el('div', 'card tbq');
+        card.innerHTML = qbCardHTML(it, en, k + '.' + ((_maxQ[k] || 0) + i + 1));
+        app.appendChild(card);
+      });
+    });
+  }
+  const _total = data.length + (_qbm ? _qbm.secs.reduce((s2, g) => s2 + g.items.length, 0) : 0);
+  app.appendChild(el('div', 'foot', en ? `${_total} questions` : `${_total} سؤال`));
 }
 
 /* ============ section video (lazy) ============ */
