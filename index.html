@@ -720,6 +720,12 @@ h1.sec-h1 .sh-en{font-size:12.5px;font-weight:700;color:var(--muted);font-family
 .mstem{font-weight:700;font-size:17px;margin-bottom:10px;line-height:1.65}
 .mtask{font-size:15px;color:#6b7893;margin:-2px 0 8px;line-height:1.6}
 .mimg{width:100%;border-radius:14px;display:block;margin-bottom:10px;background:#fff}
+.dcov{background:#e7ebf3;border:1px dashed #c3cbdc;border-radius:14px;padding:30px 18px;text-align:center;margin-bottom:10px}
+.dcov .chint{font-size:14px;color:#4a5a78;line-height:1.65}
+.dcov .cnm{font-weight:800;font-size:17px;color:#1f2a40;margin-top:12px}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap}
+.dbtns .btn{flex:1 1 auto;min-width:110px}
+.btn.ghost{background:#eef1f7;color:#2b3852;border:1px solid #d5dbe8}
 .drillsec{font-size:20px;font-weight:800;margin:24px 0 12px;color:var(--ink)}
 .dtitle{font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.45}
 .dqq{font-weight:800;font-size:15px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a5a00;border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.5}
@@ -2788,7 +2794,7 @@ function labBlock(lab) {
 }
 
 
-/* ============ drawing drill (curriculum figures, labels hidden) ============ */
+/* ============ drawing drill (curriculum figures, self-test cover) ============ */
 function renderDrawDrill(cid) {
   const D = (window.DRAWKEY || { images: [] }).images || [];
   setTop(LANG === 'en' ? 'Drawing drill' : 'تدريب الرسم', '#/c/' + cid);
@@ -2797,6 +2803,13 @@ function renderDrawDrill(cid) {
   const wrap = el('div', 'mock'); wrap.setAttribute('dir', 'rtl'); app.appendChild(wrap);
   try { mockStop(); } catch (e) { }
   const seen = LS.get('drawdrill', {});
+  const T = {
+    cover: LANG === 'en' ? 'Test me' : 'اختبريني',
+    show: LANG === 'en' ? 'Show me' : 'وريني',
+    hint: LANG === 'en' ? 'Draw it on paper first, then tap Show me' : 'ارسميها في ورقة الأول، وبعدين اضغطي وريني',
+    labOn: LANG === 'en' ? 'Show labels' : 'وريني التسميات',
+    labOff: LANG === 'en' ? 'Hide labels' : 'خفي التسميات'
+  };
   wrap.appendChild(mTxt('h1', '', LANG === 'en' ? 'Drawing drill' : 'تدريب الرسم'));
   let cur = null;
   D.forEach(function (it) {
@@ -2805,32 +2818,45 @@ function renderDrawDrill(cid) {
       wrap.appendChild(mTxt('div', 'drillsec', LANG === 'en' ? ('Section ' + it.sec) : ('السكشن ' + arN(it.sec))));
     }
     const shown = !!seen[it.id];
+    const shortName = String(it.title || '').split(' — ')[0];
     const box = el('div', 'mq');
     let h = '';
     if (it.q) h += '<div class="dqq" dir="ltr">' + esc(it.q) + '</div>';
     h += '<div class="dtitle" dir="ltr">' + esc(it.title) + '</div>';
     if (!NOFILE) h += '<img class="mimg dimg" src="' + it.img + '" alt="" loading="lazy">';
+    h += '<div class="dcov" style="display:none"><div class="chint">' + T.hint + '</div><div class="cnm" dir="ltr">' + esc(shortName) + '</div></div>';
     if (it.labels && it.labels.length) {
       h += '<div class="dlab"' + (shown ? '' : ' style="display:none"') + '>' +
         it.labels.map(function (x, j) {
           const m = (it.marks && it.marks[j]) || (j + 1);
           return '<div class="drow"><i>' + arN(m) + '</i><span dir="ltr">' + esc(x) + '</span></div>';
-        }).join('') + '</div>' +
-        '<button class="btn dbtn">' + (shown ? (LANG === 'en' ? 'Hide labels' : 'خفي التسميات') : (LANG === 'en' ? 'Show labels' : 'وريني التسميات')) + '</button>';
+        }).join('') + '</div>';
     }
+    h += '<div class="dbtns">' +
+      '<button class="btn dtest">' + T.cover + '</button>' +
+      '<button class="btn dshow" style="display:none">' + T.show + '</button>' +
+      (it.labels && it.labels.length ? '<button class="btn ghost dbtn">' + (shown ? T.labOff : T.labOn) + '</button>' : '') +
+      '</div>';
     box.innerHTML = h;
-    if (it.labels && it.labels.length) {
-      $('.dbtn', box).onclick = function () {
+    const img = $('.dimg', box), cov = $('.dcov', box), bt = $('.dtest', box), bs = $('.dshow', box);
+    if (bt && bs && img) {
+      bt.onclick = function () { img.style.display = 'none'; cov.style.display = 'block'; bt.style.display = 'none'; bs.style.display = 'inline-flex'; };
+      bs.onclick = function () { img.style.display = 'block'; cov.style.display = 'none'; bs.style.display = 'none'; bt.style.display = 'inline-flex'; };
+    }
+    const lb = $('.dbtn', box), lab = $('.dlab', box);
+    if (lb && lab) {
+      lb.onclick = function () {
+        const on = lab.style.display === 'none';
+        lab.style.display = on ? 'block' : 'none';
+        lb.textContent = on ? T.labOff : T.labOn;
         const s2 = LS.get('drawdrill', {});
-        if (s2[it.id]) delete s2[it.id]; else s2[it.id] = 1;
+        if (on) s2[it.id] = 1; else delete s2[it.id];
         LS.set('drawdrill', s2);
-        renderDrawDrill(cid);
       };
     }
     wrap.appendChild(box);
   });
 }
-
 function zoomImg(src) {
   const ov = el('div', 'zoomov');
   const im = el('img', '');
