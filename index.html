@@ -721,10 +721,10 @@ h1.sec-h1 .sh-en{font-size:12.5px;font-weight:700;color:var(--muted);font-family
 .mtask{font-size:15px;color:#6b7893;margin:-2px 0 8px;line-height:1.6}
 .mimg{width:100%;border-radius:14px;display:block;margin-bottom:10px;background:#fff}
 .firstline{font-size:12.5px;color:#5d6b85;background:#f1f5fc;border:1px solid #e0e7f3;border-radius:12px;padding:9px 12px;margin:0 0 12px;line-height:1.65;text-align:center}
-.dnote{background:#f6f8fc;border:1px solid #dde4f0;border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.dnote .nth{font-weight:800;font-size:14.5px;color:#22304a;margin-bottom:6px;line-height:1.5}
-.dnote .nrow{font-size:14.5px;color:#2b3852;padding:2px 0;line-height:1.45}
-.dnote .ntl{font-size:13.5px;color:#6b7891;margin-top:8px;border-top:1px dashed #dde4f0;padding-top:8px;line-height:1.6}
+.dstruct{background:#f6f8fc;border:1px solid #dde4f0;border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.45}
+.dstruct .sth{font-weight:800;font-size:14.5px;color:#22304a;margin-bottom:6px;line-height:1.5}
+.dstruct .srow{font-size:14.5px;color:#2b3852;padding:2px 0;line-height:1.45}
+.dstruct .stl{font-size:13.5px;color:#6b7891;margin-top:8px;border-top:1px dashed #dde4f0;padding-top:8px;line-height:1.6}
 .dcov{background:#e7ebf3;border:1px dashed #c3cbdc;border-radius:14px;padding:30px 18px;text-align:center;margin-bottom:10px}
 .dcov .chint{font-size:14px;color:#4a5a78;line-height:1.65}
 .dcov .cnm{font-weight:800;font-size:17px;color:#1f2a40;margin-top:12px}
@@ -2840,9 +2840,9 @@ function renderDrawDrill(cid) {
     let h = '';
     if (q) h += '<div class="dqq" dir="' + qdir + '">' + esc(q).replace(/\n/g, '<br>') + '</div>';
     if (it.ni && it.ni.length) {
-      h += '<div class="dnote"><div class="nth">' + (LANG === 'en' ? 'Structures in the figure' : it.nt) + '</div>' +
-        it.ni.map(function (x) { return '<div class="nrow">' + esc(LANG === 'en' ? (NIEN[x] || x) : x) + '</div>'; }).join('') +
-        '<div class="ntl">' + (LANG === 'en' ? NTEN : it.ntl) + '</div></div>';
+      h += '<div class="dstruct"><div class="sth">' + (LANG === 'en' ? 'Structures in the figure' : it.nt) + '</div>' +
+        it.ni.map(function (x) { return '<div class="srow">' + esc(LANG === 'en' ? (NIEN[x] || x) : x) + '</div>'; }).join('') +
+        '<div class="stl">' + (LANG === 'en' ? NTEN : it.ntl) + '</div></div>';
     }
     h += '<div class="dtitle" dir="ltr">' + esc(it.title) + '</div>';
     if (!NOFILE) h += '<img class="mimg dimg" src="' + it.img + '" alt="" loading="lazy">';
